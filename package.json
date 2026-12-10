@@ -31,6 +31,10 @@
     "verify:dry-run": "node src/cli.ts dry-run-verify",
     "mcp": "node src/cli.ts mcp",
     "web": "node --env-file-if-exists=.env src/cli.ts web",
+    "web:dev": "pnpm --dir web dev",
+    "web:build": "pnpm --dir web build",
+    "web:start": "pnpm --dir web start",
+    "web:test": "pnpm --dir web test",
     "cli": "node src/cli.ts"
   },
   "keywords": [

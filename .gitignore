@@ -7,3 +7,9 @@ data/
 *.db-shm
 coverage/
 .DS_Store
+web/node_modules/
+web/dist/
+web/.tanstack/
+web/.output/
+web/.nitro/
+web/.agents/

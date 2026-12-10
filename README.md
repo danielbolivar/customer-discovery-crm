@@ -54,8 +54,13 @@ Start the CLI or localhost dashboard (`127.0.0.1:4310`):
 node src/cli.ts init
 node src/cli.ts import-sample
 
-# Start localhost bilingual (ES/EN) Web UI
+# Start the localhost REST API (127.0.0.1:4310)
 npm run web
+
+# Start the modern TanStack Start + ui-sdk mobile-first Web UI (127.0.0.1:4312 -> proxies /api to 4310)
+pnpm --dir web install
+npm run web:build
+npm run web:start
 
 # Or start the official MCP server over stdio
 npm run mcp

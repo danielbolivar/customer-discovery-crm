@@ -76,7 +76,7 @@ function DrawerOverlay({
 }: React.ComponentProps<typeof DrawerPrimitive.DrawerBackdrop>) {
   return (
     <DrawerPrimitive.DrawerBackdrop
-      className={cn("fixed inset-0 bg-black/75 select-none", className)}
+      className={cn("fixed inset-0 bg-(--ui-overlay) select-none", className)}
       {...props}
     />
   )
@@ -104,7 +104,7 @@ function DrawerContent({
         data-swipe-direction={swipeDirection}
         data-snap-points={hasSnapPoints ? "" : undefined}
         className={cn(
-          "group/drawer-popup flex min-h-0 flex-col border-[#323947] bg-[#0d0f14] text-sm text-foreground outline-none data-[swipe-axis=x]:h-dvh data-[swipe-axis=x]:w-[min(85vw,20rem)] data-[swipe-axis=y]:max-h-[85dvh] data-[swipe-axis=y]:w-full data-[swipe-direction=down]:border-t data-[swipe-direction=left]:border-r data-[swipe-direction=right]:border-l data-[swipe-direction=up]:border-b",
+          "group/drawer-popup flex min-h-0 flex-col border-border bg-card text-sm text-foreground shadow-[var(--ui-shadow)] outline-none data-[swipe-axis=x]:h-dvh data-[swipe-axis=x]:w-[min(86vw,21rem)] data-[swipe-axis=y]:max-h-[85dvh] data-[swipe-axis=y]:w-full data-[swipe-direction=down]:border-t data-[swipe-direction=left]:border-r data-[swipe-direction=right]:border-l data-[swipe-direction=up]:border-b",
           className,
         )}
         {...props}
@@ -149,7 +149,7 @@ function DrawerTitle({
 }: React.ComponentProps<typeof DrawerPrimitive.DrawerTitle>) {
   return (
     <DrawerPrimitive.DrawerTitle
-      className={cn("font-heading text-sm font-semibold text-foreground", className)}
+      className={cn("m-0 font-heading text-sm leading-tight font-semibold text-foreground", className)}
       {...props}
     />
   )
@@ -161,7 +161,7 @@ function DrawerDescription({
 }: React.ComponentProps<typeof DrawerPrimitive.DrawerDescription>) {
   return (
     <DrawerPrimitive.DrawerDescription
-      className={cn("text-xs text-muted-foreground", className)}
+      className={cn("m-0 text-xs leading-snug text-muted-foreground", className)}
       {...props}
     />
   )

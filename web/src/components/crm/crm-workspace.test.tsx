@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { createAgent } from '@ui-sdk/react/agent'
-import { expect, test } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 import { CrmWorkspace, type WorkspaceSnapshot } from './crm-workspace'
 
 const FIXTURE: WorkspaceSnapshot = {
@@ -205,10 +205,17 @@ const FIXTURE: WorkspaceSnapshot = {
   overdueExperiments: [],
 }
 
-test('an agent can inspect every control, switch language, and navigate sections', async () => {
+beforeEach(() => {
+  window.localStorage.clear()
+  document.documentElement.dataset.colorScheme = 'light'
+  document.documentElement.classList.remove('dark')
+})
+
+test('B5 workspace passes agent accessibility, theme toggle, collapsible sidebar, language switch, and confirm gate', async () => {
   const agent = createAgent()
   render(<CrmWorkspace initialLanguage="EN" initialData={FIXTURE} />)
 
+  // 1. Every active ui-sdk component must have an accessible label
   const components = agent
     .snapshot()
     .filter(
@@ -225,38 +232,84 @@ test('an agent can inspect every control, switch language, and navigate sections
     ).toBeTruthy()
   }
 
+  // 2. Default screen is Inbox Leads Master-Detail with humanized labels
   expect(screen.getByText('Customs Multi-Broker Audit')).toBeTruthy()
-
-  // Switch language from EN to ES through ui-sdk SegmentedControl
-  const langResult = await agent.act({
-    steps: [{ ref: 'Language', action: 'setValue', args: ['ES'] }],
-  })
-  expect(langResult.ok, langResult.error?.message).toBe(true)
-  expect(screen.getByText('Diagnóstico del motor de reglas')).toBeTruthy()
-
-  // Switch back to EN and navigate to Leads and Sequences tabs
-  const navResult = await agent.act({
-    steps: [
-      { ref: 'Language', action: 'setValue', args: ['EN'] },
-      { ref: 'Primary navigation', action: 'setValue', args: ['Leads'] },
-    ],
-  })
-  expect(navResult.ok, navResult.error?.message).toBe(true)
   expect(screen.getAllByText('Sierra Aerospace Tooling').length).toBeGreaterThan(
     0,
   )
+  expect(
+    screen.getByText('Hiring NetSuite Trade Compliance Lead in Phoenix'),
+  ).toBeTruthy()
+  expect(screen.getByText('Economic Buyer')).toBeTruthy()
+  expect(screen.queryByText('ECONOMIC_BUYER')).toBeNull()
 
+  // 3. Toggle Dark Mode symmetrically via accessible control
+  const darkResult = await agent.act({
+    steps: [{ ref: 'Switch to dark mode', action: 'press' }],
+  })
+  expect(darkResult.ok, darkResult.error?.message).toBe(true)
+  expect(document.documentElement.dataset.colorScheme).toBe('dark')
+  expect(document.documentElement.classList.contains('dark')).toBe(true)
+
+  const lightResult = await agent.act({
+    steps: [{ ref: 'Switch to light mode', action: 'press' }],
+  })
+  expect(lightResult.ok, lightResult.error?.message).toBe(true)
+  expect(document.documentElement.dataset.colorScheme).toBe('light')
+  expect(document.documentElement.classList.contains('dark')).toBe(false)
+
+  // 4. Collapse and expand desktop sidebar while preserving accessible labels
+  const collapseResult = await agent.act({
+    steps: [{ ref: 'Collapse sidebar', action: 'press' }],
+  })
+  expect(collapseResult.ok, collapseResult.error?.message).toBe(true)
+  expect(
+    document.querySelector('aside')?.getAttribute('data-collapsed'),
+  ).toBe('true')
+
+  for (const entry of agent
+    .snapshot()
+    .filter(
+      (e) =>
+        !e.offPage && e.component !== 'more' && e.component !== 'closed',
+    )) {
+    expect(
+      entry.label,
+      `Collapsed ${entry.component} ${entry.ref} is missing an accessible label`,
+    ).toBeTruthy()
+  }
+
+  const expandResult = await agent.act({
+    steps: [{ ref: 'Expand sidebar', action: 'press' }],
+  })
+  expect(expandResult.ok, expandResult.error?.message).toBe(true)
+  expect(
+    document.querySelector('aside')?.getAttribute('data-collapsed'),
+  ).toBe('false')
+
+  // 5. Switch language from EN to ES and verify Scorecard localization
+  const langAndScorecard = await agent.act({
+    steps: [
+      { ref: 'Interface language', action: 'setValue', args: ['ES'] },
+      { ref: 'Navegación principal', action: 'setValue', args: ['Scorecard'] },
+    ],
+  })
+  expect(langAndScorecard.ok, langAndScorecard.error?.message).toBe(true)
+  expect(screen.getByText('Diagnóstico del motor de reglas')).toBeTruthy()
+
+  // 6. Switch back to EN and navigate to Sequences
   const seqResult = await agent.act({
     steps: [
+      { ref: 'Idioma de interfaz', action: 'setValue', args: ['EN'] },
       { ref: 'Primary navigation', action: 'setValue', args: ['Sequences'] },
     ],
   })
   expect(seqResult.ok, seqResult.error?.message).toBe(true)
   expect(screen.getByText('Touch Composer & Policy Inspector')).toBeTruthy()
 
-  // Confirm data-agent-confirm blocks unapproved dispatch attempts
+  // 7. Confirm data-agent-confirm blocks unapproved Dry Run dispatch attempts
   const blockedDispatch = await agent.act({
-    steps: [{ ref: 'Dispatch DRY_RUN', action: 'press' }],
+    steps: [{ ref: 'Dispatch in Dry Run', action: 'press' }],
   })
   expect(blockedDispatch.ok).toBe(false)
 })

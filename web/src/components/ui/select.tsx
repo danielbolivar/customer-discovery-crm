@@ -55,7 +55,7 @@ function SelectTrigger({
     <SelectPrimitive.SelectTrigger
       data-size={size}
       className={cn(
-        "flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[4px] border border-input bg-[#0d0f14] px-3 py-2 text-sm text-foreground transition-colors outline-none select-none hover:border-[#4b5568] focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50 data-placeholder:text-muted-foreground data-[size=default]:min-h-10 md:data-[size=default]:min-h-9 data-[size=sm]:min-h-8 data-[size=sm]:px-2.5 data-[size=sm]:text-xs [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[8px] border border-input bg-card px-3 py-2 text-[13px] text-foreground transition-colors outline-none select-none hover:border-muted-foreground/50 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/35 disabled:cursor-not-allowed disabled:opacity-50 data-placeholder:text-muted-foreground data-[size=default]:min-h-10 md:data-[size=default]:min-h-9 data-[size=sm]:min-h-8 data-[size=sm]:rounded-[6px] data-[size=sm]:px-2.5 data-[size=sm]:text-xs [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className,
       )}
       {...props}
@@ -83,7 +83,7 @@ function SelectContent({
       alignOffset={alignOffset}
       alignItemWithTrigger={alignItemWithTrigger}
       className={cn(
-        "relative z-50 max-h-72 min-w-44 overflow-x-hidden overflow-y-auto rounded-[4px] border border-[#323947] bg-popover p-1 text-popover-foreground shadow-xl outline-none data-[presentation=popover]:w-(--anchor-width) data-[presentation=sheet]:w-full data-[presentation=sheet]:rounded-t-[8px] data-[presentation=sheet]:border-t data-[presentation=sheet]:p-2 data-[presentation=sheet]:pb-[max(1rem,env(safe-area-inset-bottom))]",
+        "relative z-50 max-h-72 min-w-44 overflow-x-hidden overflow-y-auto rounded-[10px] border border-border bg-popover p-1 text-popover-foreground shadow-[var(--ui-shadow)] outline-none data-[presentation=popover]:w-(--anchor-width) data-[presentation=sheet]:w-full data-[presentation=sheet]:rounded-t-[12px] data-[presentation=sheet]:border-t data-[presentation=sheet]:p-2 data-[presentation=sheet]:pb-[max(1rem,env(safe-area-inset-bottom))]",
         className,
       )}
       {...props}
@@ -97,7 +97,7 @@ function SelectLabel({
 }: React.ComponentProps<typeof SelectPrimitive.SelectGroupLabel>) {
   return (
     <SelectPrimitive.SelectGroupLabel
-      className={cn("px-2 py-1 font-mono text-[11px] uppercase text-muted-foreground", className)}
+      className={cn("px-2 py-1 text-[11px] font-medium text-muted-foreground", className)}
       {...props}
     />
   )
@@ -113,7 +113,7 @@ function SelectItem({
   return (
     <SelectPrimitive.SelectItem
       className={cn(
-        "relative flex min-h-9 w-full cursor-pointer items-center gap-2 rounded-[2px] py-1.5 pr-8 pl-2.5 text-sm text-foreground outline-hidden select-none data-highlighted:bg-[#232936] data-highlighted:text-foreground data-selected:font-medium data-disabled:pointer-events-none data-disabled:opacity-45",
+        "relative flex min-h-9 w-full cursor-pointer items-center gap-2 rounded-[6px] py-1.5 pr-8 pl-2.5 text-[13px] text-foreground outline-hidden select-none data-highlighted:bg-(--hover-surface) data-highlighted:text-foreground data-selected:font-semibold data-disabled:pointer-events-none data-disabled:opacity-45",
         className,
       )}
       {...props}

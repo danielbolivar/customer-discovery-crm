@@ -12,13 +12,6 @@ import {
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -29,8 +22,13 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { crmApi } from '@/lib/api'
-import type { CopyDict } from '@/lib/i18n'
+import {
+  type CopyDict,
+  formatChannel,
+  humanizeCode,
+} from '@/lib/i18n'
 import type {
+  Language,
   Lead,
   OutboundTouch,
   RenderTouchResponse,
@@ -46,6 +44,7 @@ interface SequencesPanelProps {
   templates: SequenceTemplate[]
   touches: OutboundTouch[]
   preselectedLeadId?: string | null
+  lang: Language
   copy: CopyDict
   onMutated: () => Promise<void>
 }
@@ -57,6 +56,7 @@ export function SequencesPanel({
   templates,
   touches,
   preselectedLeadId,
+  lang,
   copy,
   onMutated,
 }: SequencesPanelProps) {
@@ -137,9 +137,13 @@ export function SequencesPanel({
         dryRun: true,
       })
       if (res.ok) {
-        toast.success('DRY_RUN touch dispatched & logged')
+        toast.success(
+          lang === 'ES'
+            ? 'Touch despachado en Dry Run y registrado'
+            : 'Dry Run touch dispatched and logged',
+        )
       } else {
-        toast.warning('Touch blocked by Policy Engine')
+        toast.warning(t.policyFail)
       }
       await onMutated()
       await handleRender()
@@ -163,12 +167,14 @@ export function SequencesPanel({
         campaignId,
       })
       toast.success(
-        `${res.classification}${res.autoSuppressed ? ' · AUTO-SUPPRESSED' : ''}`,
+        `${humanizeCode(res.classification)}${res.autoSuppressed ? ' · Auto-suppressed' : ''}`,
       )
       setInboundBody('')
       await onMutated()
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Inbound processing failed')
+      toast.error(
+        err instanceof Error ? err.message : 'Inbound processing failed',
+      )
     } finally {
       setInboundBusy(false)
     }
@@ -180,21 +186,28 @@ export function SequencesPanel({
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
-      <div>
-        <h2 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
+      <div className="space-y-1">
+        <h1 className="font-heading text-xl font-semibold tracking-tight text-foreground sm:text-[22px]">
           {t.title}
-        </h2>
-        <p className="text-xs text-muted-foreground">{t.subtitle}</p>
+        </h1>
+        <p className="text-xs text-muted-foreground sm:text-[13px]">
+          {t.subtitle}
+        </p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Composer + Policy Inspector */}
-        <Card className="lg:col-span-7">
-          <CardHeader className="border-b border-border">
-            <CardTitle>{t.composerTitle}</CardTitle>
-            <CardDescription>{copy.transportSafe}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
+        <section className="flex min-w-0 flex-col rounded-[10px] border border-border bg-card lg:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-3.5">
+            <h2 className="font-heading text-sm font-semibold text-foreground">
+              {t.composerTitle}
+            </h2>
+            <span className="text-xs text-muted-foreground">
+              {copy.transportSafe}
+            </span>
+          </div>
+
+          <div className="flex flex-col gap-4 p-5">
             <div className="grid grid-cols-1 gap-3">
               <Field>
                 <FieldLabel>{t.selectLead}</FieldLabel>
@@ -214,7 +227,8 @@ export function SequencesPanel({
                   <SelectContent>
                     {leads.map((l) => (
                       <SelectItem key={l.id} value={l.id}>
-                        {l.companyName} — {l.contactName || l.contactTitle} ({l.language})
+                        {l.companyName} — {l.contactName || l.contactTitle} (
+                        {l.language})
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -239,7 +253,7 @@ export function SequencesPanel({
                     <SelectContent>
                       {mailboxes.map((m) => (
                         <SelectItem key={m.id} value={m.id}>
-                          {m.emailAddress} ({m.status})
+                          {m.emailAddress} ({humanizeCode(m.status)})
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -263,8 +277,8 @@ export function SequencesPanel({
                     <SelectContent>
                       {templates.map((tp) => (
                         <SelectItem key={tp.id} value={tp.id}>
-                          T{tp.touchNumber} (D+{tp.dayOffset}) · {tp.language} ·{' '}
-                          {tp.channel}
+                          Touch {tp.touchNumber} (D+{tp.dayOffset}) ·{' '}
+                          {tp.language} · {formatChannel(tp.channel)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -301,7 +315,7 @@ export function SequencesPanel({
             </div>
 
             {preview && (
-              <div className="flex flex-col gap-3 rounded-[4px] border border-border bg-[#0d0f14] p-3.5">
+              <div className="flex flex-col gap-3 rounded-[8px] border border-border bg-background p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   {preview.policyResult.allowed ? (
                     <Badge variant="success">
@@ -315,14 +329,17 @@ export function SequencesPanel({
                     </Badge>
                   )}
 
-                  <div className="flex flex-wrap gap-2 font-mono text-[11px] text-muted-foreground tabular-nums">
+                  <div className="flex flex-wrap gap-3 text-xs text-muted-foreground tabular-nums">
                     <span>
-                      {t.wordCount}: <strong className="text-foreground">{wordCount}</strong>
+                      {t.wordCount}:{' '}
+                      <strong className="font-medium text-foreground">
+                        {wordCount}
+                      </strong>
                     </span>
                     <span>
                       {t.effectiveCap}:{' '}
-                      <strong className="text-foreground">
-                        {preview.policyResult.effectiveDailyLimit}/day
+                      <strong className="font-medium text-foreground">
+                        {preview.policyResult.effectiveDailyLimit}/d
                       </strong>
                     </span>
                   </div>
@@ -333,10 +350,10 @@ export function SequencesPanel({
                     {preview.policyResult.violations.map((v, i) => (
                       <li
                         key={i}
-                        className="rounded-[2px] border border-[#ef4444]/40 bg-[#2b0d11] px-2.5 py-1.5 text-xs text-[#fecaca] break-words"
+                        className="rounded-[6px] border border-(--err-border) bg-(--err-bg) px-3 py-2 text-xs text-(--err-fg) break-words"
                       >
-                        <span className="font-mono font-semibold text-[#f87171]">
-                          {v.code}:{' '}
+                        <span className="font-semibold">
+                          {humanizeCode(v.code)}:{' '}
                         </span>
                         {v.message}
                       </li>
@@ -344,38 +361,34 @@ export function SequencesPanel({
                   </ul>
                 )}
 
-                <div className="space-y-1">
-                  <div className="font-mono text-[10px] text-muted-foreground uppercase">
-                    {t.subject}
+                <div className="overflow-hidden rounded-[8px] border border-border bg-card">
+                  <div className="border-b border-border px-3.5 py-2.5 text-xs">
+                    <span className="text-muted-foreground">{t.subject}: </span>
+                    <span className="font-medium text-foreground break-words">
+                      {preview.rendered.subject}
+                    </span>
                   </div>
-                  <div className="rounded-[2px] border border-border bg-card px-3 py-2 font-mono text-xs text-foreground break-words">
-                    {preview.rendered.subject}
-                  </div>
-                </div>
-
-                <div className="space-y-1">
-                  <div className="font-mono text-[10px] text-muted-foreground uppercase">
-                    {t.body}
-                  </div>
-                  <pre className="max-h-64 overflow-y-auto rounded-[2px] border border-border bg-card p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words text-foreground">
+                  <div className="max-h-64 overflow-y-auto px-3.5 py-3 text-[13px] leading-relaxed whitespace-pre-wrap break-words text-(--ink-secondary)">
                     {preview.rendered.body}
-                  </pre>
+                  </div>
                 </div>
               </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </section>
 
         {/* Inbound Reply / Opt-Out Simulator */}
-        <Card className="lg:col-span-5">
-          <CardHeader className="border-b border-border">
-            <CardTitle className="flex items-center gap-2">
+        <section className="flex min-w-0 flex-col rounded-[10px] border border-border bg-card lg:col-span-5">
+          <div className="border-b border-border px-5 py-3.5">
+            <h2 className="flex items-center gap-2 font-heading text-sm font-semibold text-foreground">
               <InboxIcon className="size-4 text-primary" aria-hidden="true" />
               {t.inboundTitle}
-            </CardTitle>
-            <CardDescription>{t.inboundDesc}</CardDescription>
-          </CardHeader>
-          <CardContent>
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+              {t.inboundDesc}
+            </p>
+          </div>
+          <div className="p-5">
             <form onSubmit={handleInbound} className="flex flex-col gap-3">
               <Field>
                 <FieldLabel>{t.fromEmail}</FieldLabel>
@@ -400,7 +413,7 @@ export function SequencesPanel({
                   required
                   value={inboundBody}
                   onValueChange={setInboundBody}
-                  placeholder="Por favor dar de baja / Please remove me from your list — or: Happy to talk Tuesday 2pm."
+                  placeholder="Por favor dar de baja / Please remove me — or: Happy to talk Tuesday 2pm."
                 />
               </Field>
               <Button
@@ -412,20 +425,23 @@ export function SequencesPanel({
                 {t.inboundBtn}
               </Button>
             </form>
-          </CardContent>
-        </Card>
+          </div>
+        </section>
       </div>
 
       {/* Touch History */}
-      <Card>
-        <CardHeader className="border-b border-border">
-          <CardTitle>
-            {t.historyTitle} ({touches.length})
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+      <section className="rounded-[10px] border border-border bg-card">
+        <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
+          <h2 className="font-heading text-sm font-semibold text-foreground">
+            {t.historyTitle}
+          </h2>
+          <span className="text-xs text-muted-foreground tabular-nums">
+            {touches.length}
+          </span>
+        </div>
+        <div className="px-5 py-2">
           {touches.length === 0 ? (
-            <p className="py-4 text-center text-xs text-muted-foreground">
+            <p className="py-8 text-center text-xs text-muted-foreground">
               {t.historyEmpty}
             </p>
           ) : (
@@ -435,34 +451,37 @@ export function SequencesPanel({
                 return (
                   <div
                     key={touch.id}
-                    className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between"
+                    className="flex flex-col gap-2 py-3.5 sm:flex-row sm:items-start sm:justify-between"
                   >
                     <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <Badge variant="outline">T{touch.touchNumber}</Badge>
-                        <TouchStatusBadge status={touch.status} />
-                        <Badge variant="secondary">{touch.transportMode}</Badge>
-                        <span className="font-mono text-[11px] text-muted-foreground">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-semibold text-foreground">
                           {lead?.companyName ?? touch.leadId}
                         </span>
+                        <span className="text-xs text-muted-foreground">
+                          Touch {touch.touchNumber}
+                        </span>
+                        <TouchStatusBadge status={touch.status} lang={lang} />
                       </div>
-                      <div className="text-xs font-medium text-foreground break-words">
+                      <div className="text-xs font-medium text-(--ink-secondary) break-words">
                         {touch.renderedSubject}
                       </div>
                       <p className="line-clamp-2 text-xs text-muted-foreground break-words">
                         {touch.renderedBody}
                       </p>
                     </div>
-                    <div className="shrink-0 font-mono text-[11px] text-muted-foreground tabular-nums">
-                      {(touch.sentAt ?? touch.createdAt).slice(0, 16).replace('T', ' ')}
+                    <div className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                      {(touch.sentAt ?? touch.createdAt)
+                        .slice(0, 16)
+                        .replace('T', ' ')}
                     </div>
                   </div>
                 )
               })}
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
     </div>
   )
 }

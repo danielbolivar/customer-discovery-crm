@@ -6,7 +6,6 @@ import { toast } from '@ui-sdk/react/toast'
 import { FilterIcon, GitBranchIcon } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
@@ -28,7 +27,12 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { crmApi } from '@/lib/api'
-import { type CopyDict, formatUsd } from '@/lib/i18n'
+import {
+  type CopyDict,
+  formatOceanLevel,
+  formatUsd,
+  humanizeCode,
+} from '@/lib/i18n'
 import type { Ocean, OceanHierarchyNode, OceanLevel } from '@/lib/types'
 import { OceanLevelBadge } from './status-badges'
 
@@ -142,13 +146,15 @@ export function OceansPanel({
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <h2 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
+    <div className="flex min-w-0 flex-col gap-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0 space-y-1">
+          <h1 className="font-heading text-xl font-semibold tracking-tight text-foreground sm:text-[22px]">
             {t.title}
-          </h2>
-          <p className="text-xs text-muted-foreground">{t.subtitle}</p>
+          </h1>
+          <p className="text-xs text-muted-foreground sm:text-[13px]">
+            {t.subtitle}
+          </p>
         </div>
 
         <Dialog open={open} onOpenChange={setOpen}>
@@ -178,7 +184,7 @@ export function OceansPanel({
                   <SelectContent>
                     {oceans.map((o) => (
                       <SelectItem key={o.id} value={o.id}>
-                        {o.level} · {o.name}
+                        {formatOceanLevel(o.level)} · {o.name}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -207,9 +213,15 @@ export function OceansPanel({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="SUB_SEGMENT">SUB_SEGMENT</SelectItem>
-                    <SelectItem value="WEDGE_COHORT">WEDGE_COHORT</SelectItem>
-                    <SelectItem value="SNIPER_BATCH">SNIPER_BATCH</SelectItem>
+                    <SelectItem value="SUB_SEGMENT">
+                      {formatOceanLevel('SUB_SEGMENT')}
+                    </SelectItem>
+                    <SelectItem value="WEDGE_COHORT">
+                      {formatOceanLevel('WEDGE_COHORT')}
+                    </SelectItem>
+                    <SelectItem value="SNIPER_BATCH">
+                      {formatOceanLevel('SNIPER_BATCH')}
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </Field>
@@ -264,13 +276,13 @@ export function OceansPanel({
                 </Field>
               </div>
 
-              <div className="flex flex-col gap-2.5 rounded-[4px] border border-border bg-[#0d0f14] p-3">
+              <div className="flex flex-col gap-2.5 rounded-[8px] border border-border bg-background p-3">
                 <Field data-orientation="horizontal">
                   <Checkbox
                     checked={excludeItar}
                     onCheckedChange={(v) => setExcludeItar(v === true)}
                   />
-                  <FieldLabel className="normal-case tracking-normal text-foreground">
+                  <FieldLabel className="text-foreground">
                     {t.excludeItar}
                   </FieldLabel>
                 </Field>
@@ -279,7 +291,7 @@ export function OceansPanel({
                     checked={excludePhi}
                     onCheckedChange={(v) => setExcludePhi(v === true)}
                   />
-                  <FieldLabel className="normal-case tracking-normal text-foreground">
+                  <FieldLabel className="text-foreground">
                     {t.excludePhi}
                   </FieldLabel>
                 </Field>
@@ -299,11 +311,9 @@ export function OceansPanel({
       </div>
 
       {flatNodes.length === 0 ? (
-        <Card>
-          <CardContent className="py-8 text-center text-xs text-muted-foreground">
-            {t.empty}
-          </CardContent>
-        </Card>
+        <div className="rounded-[10px] border border-border bg-card py-10 text-center text-xs text-muted-foreground">
+          {t.empty}
+        </div>
       ) : (
         <div className="flex flex-col gap-3">
           {flatNodes.map(({ ocean, depth, leadCount }) => {
@@ -311,83 +321,80 @@ export function OceansPanel({
               depth === 0
                 ? ''
                 : depth === 1
-                  ? 'ml-3 sm:ml-6 border-l-2 border-l-border pl-3'
+                  ? 'ml-3 border-l-2 border-l-border pl-3 sm:ml-6'
                   : depth === 2
-                    ? 'ml-5 sm:ml-12 border-l-2 border-l-primary/50 pl-3'
-                    : 'ml-6 sm:ml-16 border-l-2 border-l-primary pl-3'
+                    ? 'ml-5 border-l-2 border-l-primary/50 pl-3 sm:ml-12'
+                    : 'ml-6 border-l-2 border-l-primary pl-3 sm:ml-16'
 
             return (
               <div key={ocean.id} className={indentClass}>
-                <Card size="sm">
-                  <CardContent className="flex flex-col gap-3">
-                    <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="min-w-0 space-y-1.5">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <GitBranchIcon
-                            className="size-3.5 shrink-0 text-primary"
-                            aria-hidden="true"
-                          />
-                          <OceanLevelBadge level={ocean.level} />
-                          <Badge variant="outline">{ocean.status}</Badge>
-                          <span className="font-mono text-[11px] text-muted-foreground">
-                            {ocean.id}
-                          </span>
-                        </div>
-                        <h3 className="text-sm font-semibold text-foreground break-words">
-                          {ocean.name}
-                        </h3>
-                      </div>
-
-                      <div className="flex shrink-0 flex-wrap gap-3 font-mono text-xs tabular-nums">
-                        <div className="rounded-[2px] border border-border bg-[#0d0f14] px-2.5 py-1">
-                          <span className="text-muted-foreground">
-                            {t.leadsAssigned}:{' '}
-                          </span>
-                          <strong className="text-foreground">{leadCount}</strong>
-                        </div>
-                        {ocean.estimatedAccounts != null && (
-                          <div className="rounded-[2px] border border-border bg-[#0d0f14] px-2.5 py-1">
-                            <span className="text-muted-foreground">
-                              {t.accountsEst}:{' '}
-                            </span>
-                            <strong className="text-foreground">
-                              {ocean.estimatedAccounts.toLocaleString()}
-                            </strong>
-                          </div>
-                        )}
-                        {ocean.targetAcvUsd != null && (
-                          <div className="rounded-[2px] border border-border bg-[#0d0f14] px-2.5 py-1">
-                            <strong className="text-primary">
-                              {formatUsd(ocean.targetAcvUsd)}
-                            </strong>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {ocean.narrowingRationale && (
-                      <p className="text-xs leading-relaxed text-muted-foreground break-words">
-                        <span className="font-mono text-[10px] text-foreground uppercase">
-                          {t.rationale}:{' '}
+                <article className="flex flex-col gap-3 rounded-[10px] border border-border bg-card p-4 sm:p-5">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0 space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <GitBranchIcon
+                          className="size-3.5 shrink-0 text-primary"
+                          aria-hidden="true"
+                        />
+                        <OceanLevelBadge level={ocean.level} />
+                        <span className="text-xs text-muted-foreground">
+                          {humanizeCode(ocean.status)}
                         </span>
-                        {ocean.narrowingRationale}
-                      </p>
-                    )}
-
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {ocean.regionScope.map((reg) => (
-                        <Badge key={reg} variant="secondary">
-                          {reg}
-                        </Badge>
-                      ))}
-                      {ocean.languages.map((lng) => (
-                        <Badge key={lng} variant="outline">
-                          {lng}
-                        </Badge>
-                      ))}
+                      </div>
+                      <h2 className="font-heading text-[15px] font-semibold text-foreground break-words">
+                        {ocean.name}
+                      </h2>
                     </div>
-                  </CardContent>
-                </Card>
+
+                    <div className="flex shrink-0 flex-wrap items-center gap-4 text-xs tabular-nums">
+                      <div>
+                        <span className="text-muted-foreground">
+                          {t.leadsAssigned}:{' '}
+                        </span>
+                        <strong className="font-semibold text-foreground">
+                          {leadCount}
+                        </strong>
+                      </div>
+                      {ocean.estimatedAccounts != null && (
+                        <div>
+                          <span className="text-muted-foreground">
+                            {t.accountsEst}:{' '}
+                          </span>
+                          <strong className="font-semibold text-foreground">
+                            {ocean.estimatedAccounts.toLocaleString()}
+                          </strong>
+                        </div>
+                      )}
+                      {ocean.targetAcvUsd != null && (
+                        <strong className="font-semibold text-primary">
+                          {formatUsd(ocean.targetAcvUsd)}
+                        </strong>
+                      )}
+                    </div>
+                  </div>
+
+                  {ocean.narrowingRationale && (
+                    <p className="text-xs leading-relaxed text-(--ink-secondary) break-words">
+                      <span className="font-medium text-foreground">
+                        {t.rationale}:{' '}
+                      </span>
+                      {ocean.narrowingRationale}
+                    </p>
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-1.5 border-t border-border pt-3 text-xs text-muted-foreground">
+                    {ocean.regionScope.map((reg) => (
+                      <Badge key={reg} variant="secondary">
+                        {reg}
+                      </Badge>
+                    ))}
+                    {ocean.languages.map((lng) => (
+                      <Badge key={lng} variant="outline">
+                        {lng}
+                      </Badge>
+                    ))}
+                  </div>
+                </article>
               </div>
             )
           })}

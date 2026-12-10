@@ -11,7 +11,6 @@ import {
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
@@ -34,7 +33,14 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { crmApi } from '@/lib/api'
-import { type CopyDict, formatUsd } from '@/lib/i18n'
+import {
+  type CopyDict,
+  formatExperimentStatus,
+  formatExperimentType,
+  formatRole,
+  formatSignal,
+  formatUsd,
+} from '@/lib/i18n'
 import type {
   BuyerRole,
   DiscoveryChannel,
@@ -55,6 +61,7 @@ interface InterviewsPanelProps {
   experiments: Experiment[]
   overdueExperimentIds: Set<string>
   preselectedLeadId?: string | null
+  lang: Language
   copy: CopyDict
   onMutated: () => Promise<void>
 }
@@ -66,6 +73,7 @@ export function InterviewsPanel({
   experiments,
   overdueExperimentIds,
   preselectedLeadId,
+  lang,
   copy,
   onMutated,
 }: InterviewsPanelProps) {
@@ -154,13 +162,19 @@ export function InterviewsPanel({
         verbatimQuotes,
         shorthandNotes: notes.trim(),
       })
-      toast.success('Interview logged & scorecard recomputed')
+      toast.success(
+        lang === 'ES'
+          ? 'Entrevista registrada y scorecard recalculado'
+          : 'Interview logged and scorecard recomputed',
+      )
       setQuotesText('')
       setNotes('')
       setIntOpen(false)
       await onMutated()
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to log interview')
+      toast.error(
+        err instanceof Error ? err.message : 'Failed to log interview',
+      )
     } finally {
       setSavingInt(false)
     }
@@ -186,12 +200,18 @@ export function InterviewsPanel({
         status: expStatus,
         summary: expSummary.trim(),
       })
-      toast.success('Level-3 NDA experiment saved (30-day purge SLA armed)')
+      toast.success(
+        lang === 'ES'
+          ? 'Experimento Nivel-3 guardado (purga a 30 días activa)'
+          : 'Level-3 NDA experiment saved (30-day purge SLA armed)',
+      )
       setExpSummary('')
       setExpOpen(false)
       await onMutated()
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to save experiment')
+      toast.error(
+        err instanceof Error ? err.message : 'Failed to save experiment',
+      )
     } finally {
       setSavingExp(false)
     }
@@ -216,7 +236,11 @@ export function InterviewsPanel({
         status: 'PURGED',
         summary: exp.summary,
       })
-      toast.success(`Data purged for ${exp.id}`)
+      toast.success(
+        lang === 'ES'
+          ? `Datos purgados para ${exp.id}`
+          : `Data purged for ${exp.id}`,
+      )
       await onMutated()
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to update purge')
@@ -224,13 +248,15 @@ export function InterviewsPanel({
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <h2 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
+    <div className="flex min-w-0 flex-col gap-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0 space-y-1">
+          <h1 className="font-heading text-xl font-semibold tracking-tight text-foreground sm:text-[22px]">
             {t.title}
-          </h2>
-          <p className="text-xs text-muted-foreground">{t.subtitle}</p>
+          </h1>
+          <p className="text-xs text-muted-foreground sm:text-[13px]">
+            {t.subtitle}
+          </p>
         </div>
 
         <div className="flex flex-col gap-2 sm:flex-row">
@@ -243,8 +269,9 @@ export function InterviewsPanel({
               <DialogHeader>
                 <DialogTitle>{t.logInterviewBtn}</DialogTitle>
                 <DialogDescription>
-                  Mom Test blind-window discipline: score verified past behavior,
-                  never compliments.
+                  {lang === 'ES'
+                    ? 'Disciplina Mom Test: evalúa comportamiento pasado verificado, nunca cumplidos.'
+                    : 'Mom Test blind-window discipline: score verified past behavior, never compliments.'}
                 </DialogDescription>
               </DialogHeader>
               <form
@@ -252,7 +279,7 @@ export function InterviewsPanel({
                 className="flex flex-col gap-3"
               >
                 <Field>
-                  <FieldLabel>Lead</FieldLabel>
+                  <FieldLabel>{copy.sequences.selectLead}</FieldLabel>
                   <Select
                     value={intLeadId}
                     onValueChange={(v) => {
@@ -271,10 +298,10 @@ export function InterviewsPanel({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="NONE">— Unlinked —</SelectItem>
+                      <SelectItem value="NONE">—</SelectItem>
                       {leads.map((l) => (
                         <SelectItem key={l.id} value={l.id}>
-                          {l.companyName} ({l.contactName || l.buyerRole})
+                          {l.companyName} ({l.contactName || formatRole(l.buyerRole)})
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -283,7 +310,7 @@ export function InterviewsPanel({
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <Field>
-                    <FieldLabel>Buyer role</FieldLabel>
+                    <FieldLabel>{copy.leads.buyerRole}</FieldLabel>
                     <Select
                       value={buyerRole}
                       onValueChange={(v) => v && setBuyerRole(v as BuyerRole)}
@@ -293,19 +320,25 @@ export function InterviewsPanel({
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="ECONOMIC_BUYER">
-                          ECONOMIC_BUYER
+                          {formatRole('ECONOMIC_BUYER')}
                         </SelectItem>
-                        <SelectItem value="CHAMPION">CHAMPION</SelectItem>
-                        <SelectItem value="END_USER">END_USER</SelectItem>
+                        <SelectItem value="CHAMPION">
+                          {formatRole('CHAMPION')}
+                        </SelectItem>
+                        <SelectItem value="END_USER">
+                          {formatRole('END_USER')}
+                        </SelectItem>
                         <SelectItem value="CHANNEL_PARTNER">
-                          CHANNEL_PARTNER
+                          {formatRole('CHANNEL_PARTNER')}
                         </SelectItem>
                       </SelectContent>
                     </Select>
                   </Field>
 
                   <Field>
-                    <FieldLabel>Signal verdict</FieldLabel>
+                    <FieldLabel>
+                      {lang === 'ES' ? 'Veredicto de señal' : 'Signal verdict'}
+                    </FieldLabel>
                     <Select
                       value={signalVerdict}
                       onValueChange={(v) =>
@@ -317,13 +350,17 @@ export function InterviewsPanel({
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="VALID_SIGNAL">
-                          VALID_SIGNAL
+                          {formatSignal('VALID_SIGNAL', lang)}
                         </SelectItem>
                         <SelectItem value="CONTAMINATED">
-                          CONTAMINATED
+                          {formatSignal('CONTAMINATED', lang)}
                         </SelectItem>
-                        <SelectItem value="WARM_FAVOR">WARM_FAVOR</SelectItem>
-                        <SelectItem value="OUT_OF_ICP">OUT_OF_ICP</SelectItem>
+                        <SelectItem value="WARM_FAVOR">
+                          {formatSignal('WARM_FAVOR', lang)}
+                        </SelectItem>
+                        <SelectItem value="OUT_OF_ICP">
+                          {formatSignal('OUT_OF_ICP', lang)}
+                        </SelectItem>
                       </SelectContent>
                     </Select>
                   </Field>
@@ -351,11 +388,13 @@ export function InterviewsPanel({
                     />
                   </Field>
                   <Field>
-                    <FieldLabel>Region</FieldLabel>
+                    <FieldLabel>
+                      {lang === 'ES' ? 'Región' : 'Region'}
+                    </FieldLabel>
                     <Input value={region} onValueChange={setRegion} />
                   </Field>
                   <Field>
-                    <FieldLabel>Lang</FieldLabel>
+                    <FieldLabel>{copy.leads.language}</FieldLabel>
                     <Select
                       value={language}
                       onValueChange={(v) => v && setLanguage(v as Language)}
@@ -391,7 +430,7 @@ export function InterviewsPanel({
                 </div>
 
                 <Field>
-                  <FieldLabel>{t.quotes} (1 / line)</FieldLabel>
+                  <FieldLabel>{t.quotes} (1 / línea)</FieldLabel>
                   <Textarea
                     value={quotesText}
                     onValueChange={setQuotesText}
@@ -400,18 +439,22 @@ export function InterviewsPanel({
                 </Field>
 
                 <Field>
-                  <FieldLabel>Shorthand notes</FieldLabel>
+                  <FieldLabel>
+                    {lang === 'ES' ? 'Notas breves' : 'Shorthand notes'}
+                  </FieldLabel>
                   <Textarea value={notes} onValueChange={setNotes} />
                 </Field>
 
-                <div className="flex flex-col gap-2 rounded-[4px] border border-border bg-[#0d0f14] p-3">
+                <div className="flex flex-col gap-2 rounded-[8px] border border-border bg-background p-3">
                   <Field data-orientation="horizontal">
                     <Checkbox
                       checked={lastIncident90d}
                       onCheckedChange={(v) => setLastIncident90d(v === true)}
                     />
-                    <FieldLabel className="normal-case tracking-normal text-foreground">
-                      Concrete incident in last 90 days
+                    <FieldLabel className="text-foreground">
+                      {lang === 'ES'
+                        ? 'Incidente concreto en los últimos 90 días'
+                        : 'Concrete incident in last 90 days'}
                     </FieldLabel>
                   </Field>
                   <Field data-orientation="horizontal">
@@ -419,8 +462,10 @@ export function InterviewsPanel({
                       checked={recordingBotUsed}
                       onCheckedChange={(v) => setRecordingBotUsed(v === true)}
                     />
-                    <FieldLabel className="normal-case tracking-normal text-foreground">
-                      Recording bot used (anti-pattern warning)
+                    <FieldLabel className="text-foreground">
+                      {lang === 'ES'
+                        ? 'Bot de grabación usado (alerta anti-patrón)'
+                        : 'Recording bot used (anti-pattern warning)'}
                     </FieldLabel>
                   </Field>
                   <Field data-orientation="horizontal">
@@ -430,8 +475,10 @@ export function InterviewsPanel({
                         setPitchedBeforeBlindWindow(v === true)
                       }
                     />
-                    <FieldLabel className="normal-case tracking-normal text-foreground">
-                      Pitched before blind window (contaminates signal)
+                    <FieldLabel className="text-foreground">
+                      {lang === 'ES'
+                        ? 'Se hizo pitch antes de la ventana ciega (contamina señal)'
+                        : 'Pitched before blind window (contaminates signal)'}
                     </FieldLabel>
                   </Field>
                 </div>
@@ -459,8 +506,9 @@ export function InterviewsPanel({
               <DialogHeader>
                 <DialogTitle>{t.logExperimentBtn}</DialogTitle>
                 <DialogDescription>
-                  Track Mutual NDA, ITAR/EAR & PHI clearance, Zero-Public-LLM
-                  ZDR, and 30-day data purge SLA.
+                  {lang === 'ES'
+                    ? 'Controla NDA mutuo, limpieza ITAR/EAR y PHI, Zero-Public-LLM y purga de datos a 30 días.'
+                    : 'Track Mutual NDA, ITAR/EAR & PHI clearance, Zero-Public-LLM ZDR, and 30-day data purge SLA.'}
                 </DialogDescription>
               </DialogHeader>
               <form
@@ -468,7 +516,7 @@ export function InterviewsPanel({
                 className="flex flex-col gap-3"
               >
                 <Field>
-                  <FieldLabel>Lead</FieldLabel>
+                  <FieldLabel>{copy.sequences.selectLead}</FieldLabel>
                   <Select
                     value={expLeadId}
                     onValueChange={(v) => v && setExpLeadId(v)}
@@ -477,7 +525,7 @@ export function InterviewsPanel({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="NONE">— Unlinked —</SelectItem>
+                      <SelectItem value="NONE">—</SelectItem>
                       {leads.map((l) => (
                         <SelectItem key={l.id} value={l.id}>
                           {l.companyName}
@@ -489,7 +537,9 @@ export function InterviewsPanel({
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <Field>
-                    <FieldLabel>Experiment type</FieldLabel>
+                    <FieldLabel>
+                      {lang === 'ES' ? 'Tipo de experimento' : 'Experiment type'}
+                    </FieldLabel>
                     <Select
                       value={expType}
                       onValueChange={(v) =>
@@ -501,23 +551,31 @@ export function InterviewsPanel({
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="SHADOW_AUDIT">
-                          SHADOW_AUDIT
+                          {formatExperimentType('SHADOW_AUDIT', lang)}
                         </SelectItem>
                         <SelectItem value="CONCIERGE_MANUAL">
-                          CONCIERGE_MANUAL
+                          {formatExperimentType('CONCIERGE_MANUAL', lang)}
                         </SelectItem>
                         <SelectItem value="DESIGN_PARTNER_PROTOTYPE">
-                          DESIGN_PARTNER_PROTOTYPE
+                          {formatExperimentType(
+                            'DESIGN_PARTNER_PROTOTYPE',
+                            lang,
+                          )}
                         </SelectItem>
                         <SelectItem value="PRE_PRODUCT_INVOICE_TEST">
-                          PRE_PRODUCT_INVOICE_TEST
+                          {formatExperimentType(
+                            'PRE_PRODUCT_INVOICE_TEST',
+                            lang,
+                          )}
                         </SelectItem>
                       </SelectContent>
                     </Select>
                   </Field>
 
                   <Field>
-                    <FieldLabel>Status</FieldLabel>
+                    <FieldLabel>
+                      {lang === 'ES' ? 'Estado' : 'Status'}
+                    </FieldLabel>
                     <Select
                       value={expStatus}
                       onValueChange={(v) =>
@@ -528,10 +586,18 @@ export function InterviewsPanel({
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="PLANNED">PLANNED</SelectItem>
-                        <SelectItem value="ACTIVE">ACTIVE</SelectItem>
-                        <SelectItem value="COMPLETED">COMPLETED</SelectItem>
-                        <SelectItem value="FAILED">FAILED</SelectItem>
+                        <SelectItem value="PLANNED">
+                          {formatExperimentStatus('PLANNED', lang)}
+                        </SelectItem>
+                        <SelectItem value="ACTIVE">
+                          {formatExperimentStatus('ACTIVE', lang)}
+                        </SelectItem>
+                        <SelectItem value="COMPLETED">
+                          {formatExperimentStatus('COMPLETED', lang)}
+                        </SelectItem>
+                        <SelectItem value="FAILED">
+                          {formatExperimentStatus('FAILED', lang)}
+                        </SelectItem>
                       </SelectContent>
                     </Select>
                   </Field>
@@ -547,7 +613,9 @@ export function InterviewsPanel({
                     />
                   </Field>
                   <Field>
-                    <FieldLabel>Human hours</FieldLabel>
+                    <FieldLabel>
+                      {lang === 'ES' ? 'Horas manuales' : 'Human hours'}
+                    </FieldLabel>
                     <Input
                       type="number"
                       value={humanHours}
@@ -556,13 +624,13 @@ export function InterviewsPanel({
                   </Field>
                 </div>
 
-                <div className="grid grid-cols-1 gap-2 rounded-[4px] border border-border bg-[#0d0f14] p-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-2 rounded-[8px] border border-border bg-background p-3 sm:grid-cols-2">
                   <Field data-orientation="horizontal">
                     <Checkbox
                       checked={mutualNda}
                       onCheckedChange={(v) => setMutualNda(v === true)}
                     />
-                    <FieldLabel className="normal-case tracking-normal text-foreground">
+                    <FieldLabel className="text-foreground">
                       {t.ndaSigned}
                     </FieldLabel>
                   </Field>
@@ -571,7 +639,7 @@ export function InterviewsPanel({
                       checked={itarClear}
                       onCheckedChange={(v) => setItarClear(v === true)}
                     />
-                    <FieldLabel className="normal-case tracking-normal text-foreground">
+                    <FieldLabel className="text-foreground">
                       {t.itarCleared}
                     </FieldLabel>
                   </Field>
@@ -580,7 +648,7 @@ export function InterviewsPanel({
                       checked={phiClear}
                       onCheckedChange={(v) => setPhiClear(v === true)}
                     />
-                    <FieldLabel className="normal-case tracking-normal text-foreground">
+                    <FieldLabel className="text-foreground">
                       {t.phiCleared}
                     </FieldLabel>
                   </Field>
@@ -589,7 +657,7 @@ export function InterviewsPanel({
                       checked={zdrVerified}
                       onCheckedChange={(v) => setZdrVerified(v === true)}
                     />
-                    <FieldLabel className="normal-case tracking-normal text-foreground">
+                    <FieldLabel className="text-foreground">
                       {t.zdrVerified}
                     </FieldLabel>
                   </Field>
@@ -598,14 +666,18 @@ export function InterviewsPanel({
                       checked={passed}
                       onCheckedChange={(v) => setPassed(v === true)}
                     />
-                    <FieldLabel className="normal-case tracking-normal text-foreground">
-                      Success metric passed
+                    <FieldLabel className="text-foreground">
+                      {lang === 'ES'
+                        ? 'Métrica de éxito aprobada'
+                        : 'Success metric passed'}
                     </FieldLabel>
                   </Field>
                 </div>
 
                 <Field>
-                  <FieldLabel>Summary</FieldLabel>
+                  <FieldLabel>
+                    {lang === 'ES' ? 'Resumen' : 'Summary'}
+                  </FieldLabel>
                   <Textarea
                     value={expSummary}
                     onValueChange={setExpSummary}
@@ -629,204 +701,219 @@ export function InterviewsPanel({
 
       <Tabs defaultValue="interviews" className="w-full">
         <TabsList
-          aria-label="Discovery evidence"
-          className="grid h-auto w-full grid-cols-2 rounded-[4px] border border-border bg-[#0d0f14] p-1 sm:inline-flex sm:w-fit"
+          aria-label={t.title}
+          variant="line"
+          className="w-full justify-start"
         >
-          <TabsTrigger value="interviews" className="min-h-9 px-3 text-xs">
-            {t.interviewsTab} ({interviews.length})
+          <TabsTrigger value="interviews">
+            {t.interviewsTab}
+            <span
+              aria-hidden="true"
+              className="ml-1 text-xs text-muted-foreground tabular-nums"
+            >
+              {interviews.length}
+            </span>
           </TabsTrigger>
-          <TabsTrigger value="experiments" className="min-h-9 px-3 text-xs">
-            {t.experimentsTab} ({experiments.length})
+          <TabsTrigger value="experiments">
+            {t.experimentsTab}
+            <span
+              aria-hidden="true"
+              className="ml-1 text-xs text-muted-foreground tabular-nums"
+            >
+              {experiments.length}
+            </span>
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="interviews" className="mt-3">
+        <TabsContent value="interviews" className="mt-4">
           {interviews.length === 0 ? (
-            <Card>
-              <CardContent className="py-8 text-center text-xs text-muted-foreground">
-                {t.emptyInterviews}
-              </CardContent>
-            </Card>
+            <div className="rounded-[10px] border border-border bg-card py-10 text-center text-xs text-muted-foreground">
+              {t.emptyInterviews}
+            </div>
           ) : (
-            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               {interviews.map((iv) => {
                 const lead = iv.leadId ? leadMap.get(iv.leadId) : null
                 return (
-                  <Card key={iv.id} size="sm">
-                    <CardContent className="flex flex-col gap-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <SignalBadge verdict={iv.signalVerdict} />
-                          <RoleBadge role={iv.buyerRole} />
-                          <Badge variant="outline">
-                            {iv.region} · {iv.language}
-                          </Badge>
-                        </div>
-                        <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-                          {iv.interviewDate.slice(0, 10)}
+                  <article
+                    key={iv.id}
+                    className="flex flex-col gap-3.5 rounded-[10px] border border-border bg-card p-5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <SignalBadge verdict={iv.signalVerdict} lang={lang} />
+                        <RoleBadge role={iv.buyerRole} />
+                        <span className="text-xs text-muted-foreground">
+                          {iv.region} · {iv.language}
                         </span>
                       </div>
+                      <span className="text-xs text-muted-foreground tabular-nums">
+                        {iv.interviewDate.slice(0, 10)}
+                      </span>
+                    </div>
 
-                      {lead && (
-                        <div className="text-xs font-semibold text-foreground">
-                          {lead.companyName}{' '}
-                          <span className="font-normal text-muted-foreground">
-                            · {lead.contactName || lead.contactTitle}
-                          </span>
-                        </div>
-                      )}
+                    {lead && (
+                      <div className="font-heading text-sm font-semibold text-foreground">
+                        {lead.companyName}
+                        <span className="ml-1.5 font-sans text-xs font-normal text-muted-foreground">
+                          · {lead.contactName || lead.contactTitle}
+                        </span>
+                      </div>
+                    )}
 
-                      <div className="grid grid-cols-3 gap-2 rounded-[2px] border border-border bg-[#0d0f14] p-2.5 font-mono text-xs tabular-nums">
-                        <div>
-                          <div className="text-[10px] text-muted-foreground uppercase">
-                            {t.pain}
-                          </div>
-                          <div className="text-sm font-semibold text-primary">
-                            {iv.painScore} / 5
-                          </div>
+                    <div className="grid grid-cols-3 divide-x divide-border rounded-[8px] border border-border bg-background text-xs tabular-nums">
+                      <div className="px-3 py-2.5">
+                        <div className="text-[11px] text-muted-foreground">
+                          {t.pain}
                         </div>
-                        <div>
-                          <div className="text-[10px] text-muted-foreground uppercase">
-                            {t.commitment}
-                          </div>
-                          <div className="text-sm font-semibold text-foreground">
-                            L{iv.commitmentLevel} / 5
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-[10px] text-muted-foreground uppercase">
-                            {t.statusQuo}
-                          </div>
-                          <div className="text-sm font-semibold text-foreground">
-                            {formatUsd(iv.statusQuoAnnualCostUsd)}
-                          </div>
+                        <div className="mt-0.5 font-heading text-base font-semibold text-primary">
+                          {iv.painScore} / 5
                         </div>
                       </div>
-
-                      {iv.verbatimQuotes.length > 0 && (
-                        <div className="space-y-1.5">
-                          {iv.verbatimQuotes.map((q, i) => (
-                            <blockquote
-                              key={i}
-                              className="border-l-2 border-primary/70 pl-2.5 text-xs italic text-foreground break-words"
-                            >
-                              “{q}”
-                            </blockquote>
-                          ))}
+                      <div className="px-3 py-2.5">
+                        <div className="text-[11px] text-muted-foreground">
+                          {t.commitment}
                         </div>
-                      )}
+                        <div className="mt-0.5 font-heading text-base font-semibold text-foreground">
+                          L{iv.commitmentLevel} / 5
+                        </div>
+                      </div>
+                      <div className="px-3 py-2.5">
+                        <div className="text-[11px] text-muted-foreground">
+                          {t.statusQuo}
+                        </div>
+                        <div className="mt-0.5 font-heading text-base font-semibold text-foreground">
+                          {formatUsd(iv.statusQuoAnnualCostUsd)}
+                        </div>
+                      </div>
+                    </div>
 
-                      {iv.shorthandNotes && (
-                        <p className="text-xs text-muted-foreground break-words">
-                          {iv.shorthandNotes}
-                        </p>
-                      )}
-                    </CardContent>
-                  </Card>
+                    {iv.verbatimQuotes.length > 0 && (
+                      <div className="space-y-1.5">
+                        {iv.verbatimQuotes.map((q, i) => (
+                          <blockquote
+                            key={i}
+                            className="border-l-2 border-primary pl-3 text-xs italic text-foreground break-words"
+                          >
+                            “{q}”
+                          </blockquote>
+                        ))}
+                      </div>
+                    )}
+
+                    {iv.shorthandNotes && (
+                      <p className="text-xs leading-relaxed text-muted-foreground break-words">
+                        {iv.shorthandNotes}
+                      </p>
+                    )}
+                  </article>
                 )
               })}
             </div>
           )}
         </TabsContent>
 
-        <TabsContent value="experiments" className="mt-3">
+        <TabsContent value="experiments" className="mt-4">
           {experiments.length === 0 ? (
-            <Card>
-              <CardContent className="py-8 text-center text-xs text-muted-foreground">
-                {t.emptyExperiments}
-              </CardContent>
-            </Card>
+            <div className="rounded-[10px] border border-border bg-card py-10 text-center text-xs text-muted-foreground">
+              {t.emptyExperiments}
+            </div>
           ) : (
-            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               {experiments.map((exp) => {
                 const isOverdue = overdueExperimentIds.has(exp.id)
                 const lead = exp.leadId ? leadMap.get(exp.leadId) : null
                 return (
-                  <Card key={exp.id} size="sm">
-                    <CardContent className="flex flex-col gap-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <Badge variant="default">{exp.experimentType}</Badge>
-                          <Badge
-                            variant={
-                              exp.status === 'PURGED' || exp.successMetricPassed
-                                ? 'success'
-                                : isOverdue
-                                  ? 'destructive'
-                                  : 'secondary'
-                            }
-                          >
-                            {isOverdue ? t.overdue : exp.status}
-                          </Badge>
-                        </div>
-                        <span className="font-mono text-[11px] text-muted-foreground">
-                          {exp.id}
-                        </span>
-                      </div>
-
-                      {lead && (
-                        <div className="text-xs font-semibold text-foreground">
-                          {lead.companyName}
-                        </div>
-                      )}
-
-                      <div className="flex flex-wrap gap-1.5">
-                        <Badge
-                          variant={exp.mutualNdaSigned ? 'success' : 'destructive'}
-                        >
-                          <ShieldCheckIcon
-                            className="size-3"
-                            aria-hidden="true"
-                          />
-                          {t.ndaSigned}
-                        </Badge>
-                        <Badge
-                          variant={exp.itarEarCleared ? 'success' : 'destructive'}
-                        >
-                          {t.itarCleared}
+                  <article
+                    key={exp.id}
+                    className="flex flex-col gap-3 rounded-[10px] border border-border bg-card p-5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Badge variant="default">
+                          {formatExperimentType(exp.experimentType, lang)}
                         </Badge>
                         <Badge
                           variant={
-                            exp.zeroPublicLlmVerified ? 'success' : 'destructive'
+                            exp.status === 'PURGED' || exp.successMetricPassed
+                              ? 'success'
+                              : isOverdue
+                                ? 'destructive'
+                                : 'secondary'
                           }
                         >
-                          {t.zdrVerified}
+                          {isOverdue
+                            ? t.overdue
+                            : formatExperimentStatus(exp.status, lang)}
                         </Badge>
                       </div>
+                      <span className="text-xs text-muted-foreground">
+                        {exp.id}
+                      </span>
+                    </div>
 
-                      {exp.summary && (
-                        <p className="text-xs text-muted-foreground break-words">
-                          {exp.summary}
-                        </p>
-                      )}
-
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2 font-mono text-[11px] text-muted-foreground tabular-nums">
-                        <div>
-                          {t.margin}:{' '}
-                          <strong className="text-foreground">
-                            {exp.projectedGrossMarginPct != null
-                              ? `${exp.projectedGrossMarginPct}%`
-                              : '—'}
-                          </strong>
-                          {' · '}
-                          {exp.purgedAt
-                            ? `${t.purged}: ${exp.purgedAt.slice(0, 10)}`
-                            : `${t.purgeDue}: ${exp.retentionPurgeDueAt?.slice(0, 10) ?? '—'}`}
-                        </div>
-
-                        {!exp.purgedAt && (
-                          <Button
-                            variant={isOverdue ? 'destructive' : 'outline'}
-                            size="xs"
-                            onClick={() => handleMarkPurged(exp)}
-                          >
-                            <Trash2Icon className="size-3" aria-hidden="true" />
-                            {t.markPurged}
-                          </Button>
-                        )}
+                    {lead && (
+                      <div className="font-heading text-sm font-semibold text-foreground">
+                        {lead.companyName}
                       </div>
-                    </CardContent>
-                  </Card>
+                    )}
+
+                    <div className="flex flex-wrap gap-1.5">
+                      <Badge
+                        variant={exp.mutualNdaSigned ? 'success' : 'destructive'}
+                      >
+                        <ShieldCheckIcon
+                          className="size-3"
+                          aria-hidden="true"
+                        />
+                        {t.ndaSigned}
+                      </Badge>
+                      <Badge
+                        variant={exp.itarEarCleared ? 'success' : 'destructive'}
+                      >
+                        {t.itarCleared}
+                      </Badge>
+                      <Badge
+                        variant={
+                          exp.zeroPublicLlmVerified ? 'success' : 'destructive'
+                        }
+                      >
+                        {t.zdrVerified}
+                      </Badge>
+                    </div>
+
+                    {exp.summary && (
+                      <p className="text-xs leading-relaxed text-(--ink-secondary) break-words">
+                        {exp.summary}
+                      </p>
+                    )}
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs text-muted-foreground tabular-nums">
+                      <div>
+                        {t.margin}:{' '}
+                        <strong className="font-medium text-foreground">
+                          {exp.projectedGrossMarginPct != null
+                            ? `${exp.projectedGrossMarginPct}%`
+                            : '—'}
+                        </strong>
+                        {' · '}
+                        {exp.purgedAt
+                          ? `${t.purged}: ${exp.purgedAt.slice(0, 10)}`
+                          : `${t.purgeDue}: ${exp.retentionPurgeDueAt?.slice(0, 10) ?? '—'}`}
+                      </div>
+
+                      {!exp.purgedAt && (
+                        <Button
+                          variant={isOverdue ? 'destructive' : 'outline'}
+                          size="xs"
+                          onClick={() => handleMarkPurged(exp)}
+                        >
+                          <Trash2Icon className="size-3" aria-hidden="true" />
+                          {t.markPurged}
+                        </Button>
+                      )}
+                    </div>
+                  </article>
                 )
               })}
             </div>

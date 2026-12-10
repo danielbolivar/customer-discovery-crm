@@ -13,12 +13,6 @@ import {
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
@@ -39,9 +33,14 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { crmApi } from '@/lib/api'
-import type { CopyDict } from '@/lib/i18n'
+import {
+  type CopyDict,
+  formatSuppressionReason,
+  humanizeCode,
+} from '@/lib/i18n'
 import type {
   DiagnosticsReport,
+  Language,
   SenderDomain,
   SenderMailbox,
   SuppressionEntry,
@@ -53,6 +52,7 @@ interface CompliancePanelProps {
   mailboxes: SenderMailbox[]
   suppressions: SuppressionEntry[]
   diagnostics: DiagnosticsReport | null
+  lang: Language
   copy: CopyDict
   onMutated: () => Promise<void>
 }
@@ -62,6 +62,7 @@ export function CompliancePanel({
   mailboxes,
   suppressions,
   diagnostics,
+  lang,
   copy,
   onMutated,
 }: CompliancePanelProps) {
@@ -105,7 +106,11 @@ export function CompliancePanel({
         physicalAddress: physicalAddress.trim(),
         status: spf && dkim && dmarc ? 'WARMING' : 'PAUSED',
       })
-      toast.success(`Secondary domain registered: ${domainName.trim()}`)
+      toast.success(
+        lang === 'ES'
+          ? `Dominio secundario registrado: ${domainName.trim()}`
+          : `Secondary domain registered: ${domainName.trim()}`,
+      )
       setDomainName('')
       setPhysicalAddress('')
       setDomOpen(false)
@@ -127,7 +132,11 @@ export function CompliancePanel({
         reason: supReason,
         sourceText: supNote.trim() || 'Added from CRM UI',
       })
-      toast.success(`Suppressed globally: ${supEmail.trim()}`)
+      toast.success(
+        lang === 'ES'
+          ? `Suprimido globalmente: ${supEmail.trim()}`
+          : `Suppressed globally: ${supEmail.trim()}`,
+      )
       setSupEmail('')
       setSupNote('')
       setSupOpen(false)
@@ -141,19 +150,19 @@ export function CompliancePanel({
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <h2 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0 space-y-1">
+          <h1 className="font-heading text-xl font-semibold tracking-tight text-foreground sm:text-[22px]">
             {t.title}
-          </h2>
-          <p className="text-xs text-muted-foreground">{t.subtitle}</p>
+          </h1>
+          <p className="text-xs text-muted-foreground sm:text-[13px]">
+            {t.subtitle}
+          </p>
         </div>
 
         <div className="flex flex-col gap-2 sm:flex-row">
           <Dialog open={domOpen} onOpenChange={setDomOpen}>
-            <DialogTrigger
-              render={<Button variant="outline" className="w-full sm:w-auto" />}
-            >
+            <DialogTrigger render={<Button className="w-full sm:w-auto" />}>
               <PlusIcon className="size-4" aria-hidden="true" />
               {t.addDomainBtn}
             </DialogTrigger>
@@ -161,8 +170,9 @@ export function CompliancePanel({
               <DialogHeader>
                 <DialogTitle>{t.addDomainBtn}</DialogTitle>
                 <DialogDescription>
-                  Always register an isolated secondary outreach domain (never
-                  your primary corporate domain).
+                  {lang === 'ES'
+                    ? 'Registra siempre un dominio secundario aislado para outreach, nunca tu dominio corporativo principal.'
+                    : 'Always register an isolated secondary outreach domain (never your primary corporate domain).'}
                 </DialogDescription>
               </DialogHeader>
               <form
@@ -170,7 +180,9 @@ export function CompliancePanel({
                 className="flex flex-col gap-3"
               >
                 <Field>
-                  <FieldLabel>Secondary domain</FieldLabel>
+                  <FieldLabel>
+                    {lang === 'ES' ? 'Dominio secundario' : 'Secondary domain'}
+                  </FieldLabel>
                   <Input
                     required
                     value={domainName}
@@ -179,21 +191,25 @@ export function CompliancePanel({
                   />
                 </Field>
                 <Field>
-                  <FieldLabel>CAN-SPAM physical postal address</FieldLabel>
+                  <FieldLabel>
+                    {lang === 'ES'
+                      ? 'Dirección postal física (CAN-SPAM)'
+                      : 'CAN-SPAM physical postal address'}
+                  </FieldLabel>
                   <Input
                     value={physicalAddress}
                     onValueChange={setPhysicalAddress}
                     placeholder="1200 Market St, Suite 400, San Francisco, CA"
                   />
                 </Field>
-                <div className="flex flex-col gap-2 rounded-[4px] border border-border bg-[#0d0f14] p-3">
+                <div className="flex flex-col gap-2 rounded-[8px] border border-border bg-background p-3">
                   <Field data-orientation="horizontal">
                     <Checkbox
                       checked={spf}
                       onCheckedChange={(v) => setSpf(v === true)}
                     />
-                    <FieldLabel className="normal-case tracking-normal text-foreground">
-                      SPF record verified
+                    <FieldLabel className="text-foreground">
+                      SPF verified
                     </FieldLabel>
                   </Field>
                   <Field data-orientation="horizontal">
@@ -201,8 +217,8 @@ export function CompliancePanel({
                       checked={dkim}
                       onCheckedChange={(v) => setDkim(v === true)}
                     />
-                    <FieldLabel className="normal-case tracking-normal text-foreground">
-                      DKIM selector verified
+                    <FieldLabel className="text-foreground">
+                      DKIM verified
                     </FieldLabel>
                   </Field>
                   <Field data-orientation="horizontal">
@@ -210,8 +226,8 @@ export function CompliancePanel({
                       checked={dmarc}
                       onCheckedChange={(v) => setDmarc(v === true)}
                     />
-                    <FieldLabel className="normal-case tracking-normal text-foreground">
-                      DMARC policy verified
+                    <FieldLabel className="text-foreground">
+                      DMARC verified
                     </FieldLabel>
                   </Field>
                 </div>
@@ -230,7 +246,7 @@ export function CompliancePanel({
           <Dialog open={supOpen} onOpenChange={setSupOpen}>
             <DialogTrigger
               render={
-                <Button variant="destructive" className="w-full sm:w-auto" />
+                <Button variant="outline" className="w-full sm:w-auto" />
               }
             >
               <BanIcon className="size-4" aria-hidden="true" />
@@ -240,8 +256,9 @@ export function CompliancePanel({
               <DialogHeader>
                 <DialogTitle>{t.addSuppressionBtn}</DialogTitle>
                 <DialogDescription>
-                  Permanently blocks all future outreach to this address across
-                  every campaign.
+                  {lang === 'ES'
+                    ? 'Bloquea permanentemente futuros envíos a esta dirección en todas las campañas.'
+                    : 'Permanently blocks all future outreach to this address across every campaign.'}
                 </DialogDescription>
               </DialogHeader>
               <form
@@ -259,7 +276,9 @@ export function CompliancePanel({
                   />
                 </Field>
                 <Field>
-                  <FieldLabel>Reason</FieldLabel>
+                  <FieldLabel>
+                    {lang === 'ES' ? 'Motivo' : 'Reason'}
+                  </FieldLabel>
                   <Select
                     value={supReason}
                     onValueChange={(v) =>
@@ -271,23 +290,27 @@ export function CompliancePanel({
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="MANUAL_DO_NOT_CONTACT">
-                        MANUAL_DO_NOT_CONTACT
+                        {formatSuppressionReason('MANUAL_DO_NOT_CONTACT', lang)}
                       </SelectItem>
                       <SelectItem value="OPT_OUT_REPLY">
-                        OPT_OUT_REPLY
+                        {formatSuppressionReason('OPT_OUT_REPLY', lang)}
                       </SelectItem>
                       <SelectItem value="ITAR_EAR_EXCLUDED">
-                        ITAR_EAR_EXCLUDED
+                        {formatSuppressionReason('ITAR_EAR_EXCLUDED', lang)}
                       </SelectItem>
-                      <SelectItem value="HARD_BOUNCE">HARD_BOUNCE</SelectItem>
+                      <SelectItem value="HARD_BOUNCE">
+                        {formatSuppressionReason('HARD_BOUNCE', lang)}
+                      </SelectItem>
                       <SelectItem value="SPAM_COMPLAINT">
-                        SPAM_COMPLAINT
+                        {formatSuppressionReason('SPAM_COMPLAINT', lang)}
                       </SelectItem>
                     </SelectContent>
                   </Select>
                 </Field>
                 <Field>
-                  <FieldLabel>Source note</FieldLabel>
+                  <FieldLabel>
+                    {lang === 'ES' ? 'Nota de origen' : 'Source note'}
+                  </FieldLabel>
                   <Input
                     value={supNote}
                     onValueChange={setSupNote}
@@ -314,24 +337,24 @@ export function CompliancePanel({
 
       {/* Domains & Mailboxes */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader className="border-b border-border">
-            <CardTitle className="flex items-center gap-2">
+        <section className="rounded-[10px] border border-border bg-card">
+          <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
+            <h2 className="flex items-center gap-2 font-heading text-sm font-semibold text-foreground">
               <GlobeIcon className="size-4 text-primary" aria-hidden="true" />
-              {t.domainsTitle} ({domains.length})
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3">
+              {t.domainsTitle}
+            </h2>
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {domains.length}
+            </span>
+          </div>
+          <div className="divide-y divide-border px-5 py-2">
             {domains.map((dom) => {
               const dnsOk =
                 dom.spfVerified && dom.dkimVerified && dom.dmarcVerified
               return (
-                <div
-                  key={dom.id}
-                  className="flex flex-col gap-2 rounded-[2px] border border-border bg-[#0d0f14] p-3"
-                >
+                <div key={dom.id} className="flex flex-col gap-2 py-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold text-foreground break-all">
+                    <span className="text-sm font-semibold text-foreground break-all">
                       {dom.domain}
                     </span>
                     <Badge variant={dnsOk ? 'success' : 'destructive'}>
@@ -349,7 +372,7 @@ export function CompliancePanel({
                       {dnsOk ? t.dnsReady : t.dnsPending}
                     </Badge>
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <Badge
                       variant={
                         dom.isPrimaryCorporateDomain ? 'destructive' : 'secondary'
@@ -369,115 +392,121 @@ export function CompliancePanel({
                       DMARC
                     </Badge>
                   </div>
-                  <div className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                  <div className="text-xs text-muted-foreground tabular-nums">
                     {t.warmupDay} {dom.warmupStageDay} · Max{' '}
-                    {dom.dailyDomainLimit}/day · {dom.status}
+                    {dom.dailyDomainLimit}/d · {humanizeCode(dom.status)}
                   </div>
                 </div>
               )
             })}
-          </CardContent>
-        </Card>
+          </div>
+        </section>
 
-        <Card>
-          <CardHeader className="border-b border-border">
-            <CardTitle className="flex items-center gap-2">
+        <section className="rounded-[10px] border border-border bg-card">
+          <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
+            <h2 className="flex items-center gap-2 font-heading text-sm font-semibold text-foreground">
               <MailIcon className="size-4 text-primary" aria-hidden="true" />
-              {t.mailboxesTitle} ({mailboxes.length})
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3">
+              {t.mailboxesTitle}
+            </h2>
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {mailboxes.length}
+            </span>
+          </div>
+          <div className="divide-y divide-border px-5 py-2">
             {mailboxes.map((mbx) => {
               const effCap = capByMailboxId.get(mbx.id) ?? mbx.dailyLimit
               return (
-                <div
-                  key={mbx.id}
-                  className="flex flex-col gap-2 rounded-[2px] border border-border bg-[#0d0f14] p-3"
-                >
+                <div key={mbx.id} className="flex flex-col gap-1.5 py-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold text-foreground break-all">
+                    <span className="text-sm font-semibold text-foreground break-all">
                       {mbx.emailAddress}
                     </span>
-                    <Badge variant="default">{mbx.providerType}</Badge>
+                    <Badge variant="default">
+                      {humanizeCode(mbx.providerType)}
+                    </Badge>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted-foreground tabular-nums">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground tabular-nums">
                     <span>
                       {t.dailyCap}:{' '}
-                      <strong className="text-foreground">{effCap}/day</strong>
+                      <strong className="font-medium text-foreground">
+                        {effCap}/d
+                      </strong>
                     </span>
                     <span>· {mbx.hourlyLimit}/hr</span>
-                    <span>· {mbx.status}</span>
+                    <span>· {humanizeCode(mbx.status)}</span>
                   </div>
                 </div>
               )
             })}
-          </CardContent>
-        </Card>
+          </div>
+        </section>
       </div>
 
       {/* Suppression List + Audit Trail */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader className="border-b border-border">
-            <CardTitle>
-              {t.suppressionTitle} ({suppressions.length})
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+        <section className="rounded-[10px] border border-border bg-card">
+          <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
+            <h2 className="font-heading text-sm font-semibold text-foreground">
+              {t.suppressionTitle}
+            </h2>
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {suppressions.length}
+            </span>
+          </div>
+          <div className="px-5 py-2">
             {suppressions.length === 0 ? (
-              <p className="py-4 text-center text-xs text-muted-foreground">
+              <p className="py-8 text-center text-xs text-muted-foreground">
                 {t.emptySuppressions}
               </p>
             ) : (
-              <div className="flex flex-col divide-y divide-border">
+              <div className="divide-y divide-border">
                 {suppressions.map((s) => (
                   <div
                     key={s.id}
-                    className="flex flex-col gap-1 py-2.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-1.5 py-3 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="min-w-0">
-                      <div className="font-mono text-xs text-foreground break-all">
+                      <div className="text-xs font-medium text-foreground break-all">
                         {s.emailNormalized}
                       </div>
-                      <div className="text-[11px] text-muted-foreground break-words">
+                      <div className="text-xs text-muted-foreground break-words">
                         {s.sourceText}
                       </div>
                     </div>
-                    <Badge variant="destructive">{s.reason}</Badge>
+                    <Badge variant="destructive">
+                      {formatSuppressionReason(s.reason, lang)}
+                    </Badge>
                   </div>
                 ))}
               </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </section>
 
-        <Card>
-          <CardHeader className="border-b border-border">
-            <CardTitle>{t.auditTitle}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex max-h-72 flex-col divide-y divide-border overflow-y-auto">
-              {(diagnostics?.recentAuditLogs ?? []).map((log) => (
-                <div
-                  key={log.id}
-                  className="flex flex-col gap-0.5 py-2 first:pt-0 last:pb-0"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-semibold text-primary">
-                      {log.eventType}
-                    </span>
-                    <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
-                      {log.createdAt.slice(0, 19).replace('T', ' ')}
-                    </span>
-                  </div>
-                  <div className="font-mono text-[11px] text-muted-foreground break-all">
-                    {log.entityType}:{log.entityId} · actor={log.actor}
-                  </div>
+        <section className="rounded-[10px] border border-border bg-card">
+          <div className="border-b border-border px-5 py-3.5">
+            <h2 className="font-heading text-sm font-semibold text-foreground">
+              {t.auditTitle}
+            </h2>
+          </div>
+          <div className="max-h-72 divide-y divide-border overflow-y-auto px-5 py-2">
+            {(diagnostics?.recentAuditLogs ?? []).map((log) => (
+              <div key={log.id} className="flex flex-col gap-0.5 py-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-primary">
+                    {humanizeCode(log.eventType)}
+                  </span>
+                  <span className="text-[11px] text-muted-foreground tabular-nums">
+                    {log.createdAt.slice(0, 19).replace('T', ' ')}
+                  </span>
                 </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+                <div className="text-xs text-muted-foreground break-all">
+                  {log.entityType} · {log.entityId} · {log.actor}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
       </div>
     </div>
   )

@@ -3,20 +3,21 @@
 @import "@ui-sdk/core/web.css" layer(components);
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource/ibm-plex-sans/400.css";
-@import "@fontsource/ibm-plex-sans/500.css";
-@import "@fontsource/ibm-plex-sans/600.css";
-@import "@fontsource/ibm-plex-sans/700.css";
-@import "@fontsource/ibm-plex-mono/400.css";
-@import "@fontsource/ibm-plex-mono/500.css";
-@import "@fontsource/ibm-plex-mono/600.css";
+@import "@fontsource/plus-jakarta-sans/400.css";
+@import "@fontsource/plus-jakarta-sans/500.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource/dm-sans/400.css";
+@import "@fontsource/dm-sans/500.css";
+@import "@fontsource/dm-sans/600.css";
+@import "@fontsource/dm-sans/700.css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is(.dark *, [data-color-scheme="dark"] *));
 
 @theme inline {
-  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
-  --font-heading: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-heading: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "DM Sans", system-ui, -apple-system, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -43,63 +44,139 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --radius-sm: 2px;
-  --radius-md: 4px;
-  --radius-lg: 4px;
-  --radius-xl: 6px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
 }
 
+/* B5 Design System — Arctic Paper (Light Default) */
 :root,
-.dark {
+[data-color-scheme="light"] {
+  color-scheme: light;
+
+  --background: #f6f8fa;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #0369a1;
+  --primary-hover: #075985;
+  --primary-foreground: #ffffff;
+  --secondary: #eef2f6;
+  --secondary-foreground: #0f172a;
+  --muted: #eef2f6;
+  --muted-foreground: #64748b;
+  --accent: #eaf4fb;
+  --accent-foreground: #075985;
+  --accent-border: #bae0f7;
+  --destructive: #b91c1c;
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: #0369a1;
+  --radius: 0.5rem;
+
+  --ink-secondary: #334155;
+  --hover-surface: #f1f5f9;
+  --ok-fg: #047857;
+  --ok-bg: #ecfdf5;
+  --ok-border: #a7f3d0;
+  --warn-fg: #b45309;
+  --warn-bg: #fffbeb;
+  --warn-border: #fde68a;
+  --err-fg: #b91c1c;
+  --err-bg: #fef2f2;
+  --err-border: #fecaca;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #334155;
+  --sidebar-primary: #0369a1;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f1f5f9;
+  --sidebar-accent-foreground: #0f172a;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #0369a1;
+
+  --ui-background: #f6f8fa;
+  --ui-foreground: #0f172a;
+  --ui-muted: #eef2f6;
+  --ui-muted-foreground: #64748b;
+  --ui-border: #e2e8f0;
+  --ui-input: #cbd5e1;
+  --ui-primary: #0369a1;
+  --ui-primary-foreground: #ffffff;
+  --ui-destructive: #b91c1c;
+  --ui-ring: #0369a1;
+  --ui-ring-border: #0369a1;
+  --ui-overlay: rgba(15, 23, 42, 0.36);
+  --ui-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+  --ui-radius: 8px;
+  --ui-spacing: 0.25rem;
+  --ui-font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --ui-font-mono: "DM Sans", system-ui, -apple-system, sans-serif;
+}
+
+/* B5 Design System — Abyssal Slate (Dark Symmetric Mirror) */
+.dark,
+[data-color-scheme="dark"] {
   color-scheme: dark;
 
-  --background: #090a0d;
-  --foreground: #f4f4f6;
-  --card: #111318;
-  --card-foreground: #f4f4f6;
-  --popover: #14171e;
-  --popover-foreground: #f4f4f6;
-  --primary: #f59e0b;
-  --primary-foreground: #090a0d;
-  --secondary: #171a21;
-  --secondary-foreground: #e5e7eb;
-  --muted: #171a21;
-  --muted-foreground: #9da5b4;
-  --accent: #1e232d;
-  --accent-foreground: #f4f4f6;
-  --destructive: #ef4444;
-  --border: #252a34;
-  --input: #3a4252;
-  --ring: #f59e0b;
-  --radius: 0.25rem;
+  --background: #0b0e13;
+  --foreground: #f1f5f9;
+  --card: #12161f;
+  --card-foreground: #f1f5f9;
+  --popover: #141923;
+  --popover-foreground: #f1f5f9;
+  --primary: #38bdf8;
+  --primary-hover: #56ccf9;
+  --primary-foreground: #06131d;
+  --secondary: #181e29;
+  --secondary-foreground: #f1f5f9;
+  --muted: #181e29;
+  --muted-foreground: #8696ab;
+  --accent: rgba(56, 189, 248, 0.11);
+  --accent-foreground: #7dd3fc;
+  --accent-border: rgba(56, 189, 248, 0.3);
+  --destructive: #f87171;
+  --border: #1f2735;
+  --input: #2e394d;
+  --ring: #38bdf8;
 
-  --sidebar: #0d0f14;
-  --sidebar-foreground: #e5e7eb;
-  --sidebar-primary: #f59e0b;
-  --sidebar-primary-foreground: #090a0d;
-  --sidebar-accent: #171a21;
-  --sidebar-accent-foreground: #f4f4f6;
-  --sidebar-border: #252a34;
-  --sidebar-ring: #f59e0b;
+  --ink-secondary: #cbd5e1;
+  --hover-surface: #161b25;
+  --ok-fg: #34d399;
+  --ok-bg: rgba(16, 185, 129, 0.11);
+  --ok-border: rgba(16, 185, 129, 0.28);
+  --warn-fg: #fbbf24;
+  --warn-bg: rgba(245, 158, 11, 0.11);
+  --warn-border: rgba(245, 158, 11, 0.28);
+  --err-fg: #f87171;
+  --err-bg: rgba(239, 68, 68, 0.11);
+  --err-border: rgba(239, 68, 68, 0.28);
 
-  /* ui-sdk web.css design tokens aligned to IBM Carbon x Temporal x Hermes dark palette */
-  --ui-background: #090a0d;
-  --ui-foreground: #f4f4f6;
-  --ui-muted: #171a21;
-  --ui-muted-foreground: #9da5b4;
-  --ui-border: #252a34;
-  --ui-input: #3a4252;
-  --ui-primary: #f59e0b;
-  --ui-primary-foreground: #090a0d;
-  --ui-destructive: #ef4444;
-  --ui-ring: #f59e0b;
-  --ui-ring-border: #f59e0b;
-  --ui-overlay: rgba(0, 0, 0, 0.78);
-  --ui-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-  --ui-radius: 4px;
-  --ui-spacing: 0.25rem;
-  --ui-font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
-  --ui-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --sidebar: #0e1219;
+  --sidebar-foreground: #cbd5e1;
+  --sidebar-primary: #38bdf8;
+  --sidebar-primary-foreground: #06131d;
+  --sidebar-accent: #181e29;
+  --sidebar-accent-foreground: #f1f5f9;
+  --sidebar-border: #1f2735;
+  --sidebar-ring: #38bdf8;
+
+  --ui-background: #0b0e13;
+  --ui-foreground: #f1f5f9;
+  --ui-muted: #181e29;
+  --ui-muted-foreground: #8696ab;
+  --ui-border: #1f2735;
+  --ui-input: #2e394d;
+  --ui-primary: #38bdf8;
+  --ui-primary-foreground: #06131d;
+  --ui-destructive: #f87171;
+  --ui-ring: #38bdf8;
+  --ui-ring-border: #38bdf8;
+  --ui-overlay: rgba(3, 6, 12, 0.68);
+  --ui-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
 }
 
 * {
@@ -116,6 +193,7 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -130,26 +208,25 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle IBM Carbon grid hairline surface for hero / header strip */
-.carbon-grid-bg {
-  background-image: linear-gradient(
-      to right,
-      rgba(255, 255, 255, 0.025) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      rgba(255, 255, 255, 0.025) 1px,
-      transparent 1px
-    );
-  background-size: 32px 32px;
-}
-
-/* Override ui-sdk web.css fixed heights so custom Tailwind sizing & mobile tap targets work cleanly */
+/* Override ui-sdk web.css fixed heights & tab defaults so B5 Tailwind tokens govern cleanly */
 [data-slot="button"],
 [data-slot="select-trigger"],
 [data-slot="input"] {
   height: auto;
+}
+
+[data-slot="tabs-list"] {
+  border-inline-end: 0;
+}
+
+[data-slot="tabs-tab"] {
+  height: auto;
+  margin: 0;
+  border: 0;
+}
+
+[data-slot="tabs-panel"]:not([hidden]) {
+  padding: 0;
 }
 
 [data-slot="meter"] {
@@ -158,9 +235,9 @@ body {
 }
 
 [data-slot="meter-track"] {
-  background-color: #1e232d;
-  border-radius: 2px;
-  height: 6px;
+  background-color: var(--muted);
+  border-radius: 99px;
+  height: 5px;
   overflow: hidden;
   width: 100%;
 }
@@ -168,8 +245,8 @@ body {
 [data-slot="meter-indicator"] {
   background-color: var(--primary);
   height: 100%;
-  border-radius: 2px;
-  transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 99px;
+  transition: width 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 [data-slot="toast-region"] {
@@ -180,24 +257,24 @@ body {
 }
 
 [data-slot="toast"] {
-  background-color: #14171e;
-  border: 1px solid #303744;
-  border-radius: 4px;
-  color: #f4f4f6;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  background-color: var(--popover);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--popover-foreground);
+  box-shadow: var(--ui-shadow);
   padding: 0.75rem 1rem;
 }
 
 [data-slot="toast"][data-type="success"] {
-  border-left: 3px solid #10b981;
+  border-left: 3px solid var(--ok-fg);
 }
 
 [data-slot="toast"][data-type="error"] {
-  border-left: 3px solid #ef4444;
+  border-left: 3px solid var(--err-fg);
 }
 
 [data-slot="toast"][data-type="warning"] {
-  border-left: 3px solid #f59e0b;
+  border-left: 3px solid var(--warn-fg);
 }
 
 [data-slot="field"] {
@@ -214,24 +291,22 @@ body {
 }
 
 [data-slot="field-label"] {
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #b4bccb;
+  color: var(--ink-secondary);
 }
 
 [data-slot="field-description"] {
-  font-size: 0.75rem;
-  color: #9da5b4;
+  font-size: 0.78rem;
+  color: var(--muted-foreground);
 }
 
 [data-slot="field-error"] {
-  font-size: 0.75rem;
-  color: #f87171;
+  font-size: 0.78rem;
+  color: var(--err-fg);
 }
 
-/* Remove default ui-sdk select-trigger pseudo chevron when lucide ChevronDownIcon is rendered */
+/* Remove default ui-sdk pseudo icons when lucide SVGs are rendered */
 [data-slot="select-trigger"]:has(svg)::after {
   content: none;
 }

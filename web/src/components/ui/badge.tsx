@@ -8,16 +8,22 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 const badgeVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-1 rounded-[2px] border px-2 py-0.5 font-mono text-[11px] leading-4 font-medium tracking-wide whitespace-nowrap uppercase",
+  "inline-flex h-[22px] shrink-0 items-center justify-center gap-1 rounded-[6px] border px-2 text-xs leading-none font-medium whitespace-nowrap",
   {
     variants: {
       variant: {
-        default: "border-primary/40 bg-[#2a1d06] text-[#fbbf24]",
-        secondary: "border-border bg-[#171a21] text-[#d1d5db]",
-        success: "border-[#10b981]/40 bg-[#06281e] text-[#34d399]",
-        warning: "border-[#f59e0b]/45 bg-[#2a1d06] text-[#fbbf24]",
-        destructive: "border-[#ef4444]/45 bg-[#2b0d11] text-[#f87171]",
-        outline: "border-border bg-transparent text-muted-foreground",
+        default:
+          "border-(--accent-border) bg-accent text-accent-foreground",
+        secondary:
+          "border-border bg-secondary text-(--ink-secondary)",
+        success:
+          "border-(--ok-border) bg-(--ok-bg) text-(--ok-fg)",
+        warning:
+          "border-(--warn-border) bg-(--warn-bg) text-(--warn-fg)",
+        destructive:
+          "border-(--err-border) bg-(--err-bg) text-(--err-fg)",
+        outline:
+          "border-border bg-transparent text-muted-foreground",
       },
     },
     defaultVariants: {

@@ -15,7 +15,6 @@ import {
   FlaskConicalIcon,
   FolderKanbanIcon,
   InboxIcon,
-  MenuIcon,
   MoonIcon,
   PanelLeftCloseIcon,
   PanelLeftOpenIcon,
@@ -33,7 +32,6 @@ import {
   DrawerDescription,
   DrawerHeader,
   DrawerTitle,
-  DrawerTrigger,
 } from '@/components/ui/drawer'
 import {
   Select,
@@ -112,6 +110,14 @@ const MOBILE_BAR_ITEMS: Array<{
   { id: 'overview', icon: BarChart3Icon },
   { id: 'sequences', icon: SendIcon },
   { id: 'oceans', icon: CompassIcon },
+]
+
+const MOBILE_MORE_ITEMS: Array<{
+  id: NavSection
+  icon: React.ComponentType<{ className?: string }>
+}> = [
+  { id: 'interviews', icon: FlaskConicalIcon },
+  { id: 'compliance', icon: ShieldCheckIcon },
 ]
 
 function applyThemeToDocument(theme: ThemeMode) {
@@ -355,177 +361,9 @@ export function CrmWorkspace({
 
   return (
     <div className="flex min-h-dvh w-full max-w-full flex-col bg-background text-foreground">
-      {/* Mobile & Tablet Slim Header (< 1024px) */}
-      <header className="sticky top-0 z-30 flex h-13 w-full shrink-0 items-center justify-between gap-2 border-b border-border bg-card/95 px-3 backdrop-blur-xs lg:hidden">
-        <div className="flex min-w-0 items-center gap-2">
-          <Drawer
-            open={mobileNavOpen}
-            onOpenChange={setMobileNavOpen}
-            swipeDirection="left"
-          >
-            <DrawerTrigger
-              render={
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={copy.openMenu}
-                />
-              }
-            >
-              <MenuIcon className="size-4.5" aria-hidden="true" />
-            </DrawerTrigger>
-            <DrawerContent>
-              <DrawerHeader className="flex flex-row items-center justify-between gap-2">
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <span
-                    aria-hidden="true"
-                    className="flex size-7 shrink-0 items-center justify-center rounded-[7px] bg-primary font-heading text-xs font-bold text-primary-foreground"
-                  >
-                    C
-                  </span>
-                  <div className="flex min-w-0 flex-col gap-0.5">
-                    <DrawerTitle>{copy.appName}</DrawerTitle>
-                    <DrawerDescription>{copy.appSubtitle}</DrawerDescription>
-                  </div>
-                </div>
-                <DrawerClose
-                  render={
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={copy.closeMenu}
-                    />
-                  }
-                >
-                  <XIcon className="size-4" aria-hidden="true" />
-                </DrawerClose>
-              </DrawerHeader>
-
-              {/* Drawer Campaign Switcher */}
-              <div className="border-b border-border px-4 py-3">
-                <div className="mb-1.5 text-[11px] font-medium text-muted-foreground">
-                  {copy.campaignSelector}
-                </div>
-                <Select
-                  value={selectedCampaignId}
-                  onValueChange={(v) => {
-                    void handleSelectCampaign(v)
-                    setMobileNavOpen(false)
-                  }}
-                  disabled={campaigns.length === 0}
-                >
-                  <SelectTrigger
-                    aria-label={`${copy.campaignSelector} (drawer)`}
-                    size="sm"
-                  >
-                    <SelectValue placeholder={copy.campaignSelector} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {campaigns.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>
-                        {c.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Drawer Navigation Items (All 6 Modules) */}
-              <nav
-                aria-label={`${copy.navLabel} (mobile)`}
-                className="flex flex-1 flex-col gap-1 p-3"
-              >
-                {NAV_ITEMS.map(({ id, icon: Icon }) => {
-                  const isActive = section === id
-                  const count = navCounts[id]
-                  return (
-                    <Button
-                      key={id}
-                      variant="ghost"
-                      className={
-                        isActive
-                          ? 'min-h-11 w-full justify-between rounded-[8px] bg-accent font-semibold text-accent-foreground hover:bg-accent'
-                          : 'min-h-11 w-full justify-between rounded-[8px] text-(--ink-secondary) hover:bg-(--hover-surface) hover:text-foreground'
-                      }
-                      onClick={() => {
-                        setSection(id)
-                        setMobileNavOpen(false)
-                      }}
-                    >
-                      <span className="flex items-center gap-2.5">
-                        <Icon className="size-4 shrink-0" aria-hidden="true" />
-                        <span>{copy.nav[id]}</span>
-                      </span>
-                      {count !== null && (
-                        <span
-                          aria-hidden="true"
-                          className="text-xs text-muted-foreground tabular-nums"
-                        >
-                          {count}
-                        </span>
-                      )}
-                    </Button>
-                  )
-                })}
-              </nav>
-
-              {/* Drawer Footer: Theme, Language & Dry Run Status */}
-              <div className="flex flex-col gap-3 border-t border-border p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handleToggleTheme}
-                    aria-label={
-                      theme === 'dark'
-                        ? `${copy.themeLight} (drawer)`
-                        : `${copy.themeDark} (drawer)`
-                    }
-                    className="flex-1 justify-start"
-                  >
-                    {theme === 'dark' ? (
-                      <SunIcon className="size-3.5" aria-hidden="true" />
-                    ) : (
-                      <MoonIcon className="size-3.5" aria-hidden="true" />
-                    )}
-                    <span>
-                      {theme === 'dark' ? copy.themeLight : copy.themeDark}
-                    </span>
-                  </Button>
-
-                  <SegmentedControl
-                    aria-label={`${copy.languageLabel} (drawer)`}
-                    value={language}
-                    onValueChange={handleLanguageChange}
-                    className="relative inline-flex items-center rounded-[8px] border border-border bg-secondary p-0.5"
-                  >
-                    <SegmentedControlIndicator className="pointer-events-none absolute inset-y-0.5 left-(--segmented-control-indicator-left) w-(--segmented-control-indicator-width) rounded-[6px] bg-card shadow-xs transition-all duration-150" />
-                    <SegmentedControlItem
-                      value="ES"
-                      className="relative z-10 inline-flex min-h-7 min-w-8 cursor-pointer items-center justify-center px-2 text-xs font-medium text-muted-foreground data-checked:text-foreground"
-                    >
-                      ES
-                    </SegmentedControlItem>
-                    <SegmentedControlItem
-                      value="EN"
-                      className="relative z-10 inline-flex min-h-7 min-w-8 cursor-pointer items-center justify-center px-2 text-xs font-medium text-muted-foreground data-checked:text-foreground"
-                    >
-                      EN
-                    </SegmentedControlItem>
-                  </SegmentedControl>
-                </div>
-
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <span
-                    aria-hidden="true"
-                    className="size-2 shrink-0 rounded-full bg-(--ok-fg)"
-                  />
-                  <span>{copy.transportSafe}</span>
-                </div>
-              </div>
-            </DrawerContent>
-          </Drawer>
-
+      {/* Mobile & Tablet Slim Header (< 1024px) — Zero redundant sidebar */}
+      <header className="sticky top-0 z-30 flex h-13 w-full shrink-0 items-center justify-between gap-2 border-b border-border bg-card/95 px-3.5 backdrop-blur-xs lg:hidden">
+        <div className="flex min-w-0 items-center gap-2.5">
           <span
             aria-hidden="true"
             className="flex size-7 shrink-0 items-center justify-center rounded-[7px] bg-primary font-heading text-xs font-bold text-primary-foreground"
@@ -539,7 +377,22 @@ export function CrmWorkspace({
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={() =>
+              handleLanguageChange(language === 'ES' ? 'EN' : 'ES')
+            }
+            aria-label={
+              language === 'ES'
+                ? 'Cambiar idioma a inglés'
+                : 'Switch language to Spanish'
+            }
+            className="text-xs font-semibold"
+          >
+            {language}
+          </Button>
           <Button
             variant="ghost"
             size="icon-sm"
@@ -901,7 +754,7 @@ export function CrmWorkspace({
         </aside>
 
         {/* Main Content Viewport */}
-        <main className="min-w-0 flex-1 px-3 pt-4 pb-22 sm:px-5 sm:pt-5 md:pb-6 lg:px-8 lg:py-7">
+        <main className="min-w-0 flex-1 px-3 pt-4 pb-22 sm:px-5 sm:pt-5 lg:px-8 lg:py-7">
           <div className="mx-auto w-full max-w-[1140px] min-w-0">
             {errorMsg && (
               <div
@@ -1010,10 +863,83 @@ export function CrmWorkspace({
         </main>
       </Tabs>
 
-      {/* Fixed Minimal Mobile Bottom Bar (< 768px) */}
+      {/* Mobile & Tablet "Más" Bottom Sheet (< 1024px) */}
+      <Drawer
+        open={mobileNavOpen}
+        onOpenChange={setMobileNavOpen}
+        swipeDirection="down"
+      >
+        <DrawerContent className="rounded-t-[14px] pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <DrawerHeader className="flex flex-row items-center justify-between gap-2">
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <DrawerTitle>{copy.moreLabel}</DrawerTitle>
+              <DrawerDescription>{copy.appName}</DrawerDescription>
+            </div>
+            <DrawerClose
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={copy.closeMenu}
+                />
+              }
+            >
+              <XIcon className="size-4" aria-hidden="true" />
+            </DrawerClose>
+          </DrawerHeader>
+
+          <nav
+            aria-label={`${copy.navLabel} (more)`}
+            className="flex flex-col gap-1 p-3"
+          >
+            {MOBILE_MORE_ITEMS.map(({ id, icon: Icon }) => {
+              const isActive = section === id
+              const count = navCounts[id]
+              return (
+                <Button
+                  key={id}
+                  variant="ghost"
+                  className={
+                    isActive
+                      ? 'min-h-12 w-full justify-between rounded-[8px] bg-accent font-semibold text-accent-foreground hover:bg-accent'
+                      : 'min-h-12 w-full justify-between rounded-[8px] text-(--ink-secondary) hover:bg-(--hover-surface) hover:text-foreground'
+                  }
+                  onClick={() => {
+                    setSection(id)
+                    setMobileNavOpen(false)
+                  }}
+                >
+                  <span className="flex items-center gap-3">
+                    <Icon className="size-4 shrink-0" aria-hidden="true" />
+                    <span>{copy.nav[id]}</span>
+                  </span>
+                  {count !== null && (
+                    <span
+                      aria-hidden="true"
+                      className="text-xs text-muted-foreground tabular-nums"
+                    >
+                      {count}
+                    </span>
+                  )}
+                </Button>
+              )
+            })}
+          </nav>
+
+          <div className="flex items-center gap-2 border-t border-border px-4 pt-3 text-xs text-muted-foreground">
+            <span
+              aria-hidden="true"
+              className="size-2 shrink-0 rounded-full bg-(--ok-fg)"
+            />
+            <span>{copy.transportSafe}</span>
+          </div>
+        </DrawerContent>
+      </Drawer>
+
+      {/* Fixed Minimal Bottom Navigation Bar (< 1024px) */}
       <nav
         aria-label={copy.mobileBarLabel}
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xs md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xs lg:hidden"
       >
         <div className="grid h-14 grid-cols-5">
           {MOBILE_BAR_ITEMS.map(({ id, icon: Icon }) => {
@@ -1022,7 +948,10 @@ export function CrmWorkspace({
               <button
                 key={id}
                 type="button"
-                onClick={() => setSection(id)}
+                onClick={() => {
+                  setMobileNavOpen(false)
+                  setSection(id)
+                }}
                 aria-current={isActive ? 'page' : undefined}
                 className={`relative flex cursor-pointer flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset ${
                   isActive ? 'text-primary' : 'text-muted-foreground'

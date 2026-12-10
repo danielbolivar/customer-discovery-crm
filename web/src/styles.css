@@ -252,11 +252,19 @@ body {
 [data-slot="toast-region"] {
   position: fixed;
   z-index: 60;
-  padding: 1rem;
+  padding: 0;
+  pointer-events: none;
   max-width: min(24rem, calc(100vw - 1.5rem));
 }
 
+@media (max-width: 1023px) {
+  [data-slot="toast-region"][data-side="bottom"] {
+    margin-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 [data-slot="toast"] {
+  pointer-events: auto;
   background-color: var(--popover);
   border: 1px solid var(--border);
   border-radius: 8px;

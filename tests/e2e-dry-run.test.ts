@@ -606,4 +606,77 @@ describe('M4 Web Server, CSRF Protection, UI & CLI Dry-Run E2E', () => {
       rmSync(tempDir, { recursive: true, force: true });
     }
   });
+
+  it('allows explicitly configured private proxy/Tailscale hostnames via allowedHosts while still blocking foreign hosts/origins', async () => {
+    const db = openDatabase(':memory:');
+    importSamplePack(db, getSamplePackPath());
+    const started = await startCrmWebServer(db, {
+      host: '127.0.0.1',
+      port: 0,
+      allowedHosts: ['crm-node.example.ts.net'],
+    });
+    const sendRaw = (
+      method: string,
+      path: string,
+      headers: Record<string, string>,
+      body?: string,
+    ): Promise<number> =>
+      new Promise((resolveStatus, reject) => {
+        const req = http.request(
+          { hostname: '127.0.0.1', port: started.port, method, path, headers },
+          (res) => {
+            res.resume();
+            res.on('end', () => resolveStatus(res.statusCode ?? 0));
+          },
+        );
+        req.on('error', reject);
+        if (body) req.write(body);
+        req.end();
+      });
+
+    try {
+      const okHealth = await sendRaw('GET', '/api/health', {
+        Host: 'crm-node.example.ts.net:4310',
+      });
+      assert.equal(okHealth, 200);
+
+      const blockedHost = await sendRaw('GET', '/api/health', {
+        Host: 'evil.example:4310',
+      });
+      assert.equal(blockedHost, 403);
+
+      const payload = JSON.stringify({
+        email: 'optout-ts@example.com',
+        reason: SUPPRESSION_REASONS.MANUAL_DO_NOT_CONTACT,
+      });
+      const okPost = await sendRaw(
+        'POST',
+        '/api/suppression',
+        {
+          Host: 'crm-node.example.ts.net:4310',
+          Origin: 'https://crm-node.example.ts.net:4310',
+          'Content-Type': 'application/json',
+          'Content-Length': String(Buffer.byteLength(payload)),
+        },
+        payload,
+      );
+      assert.equal(okPost, 201);
+
+      const blockedOrigin = await sendRaw(
+        'POST',
+        '/api/suppression',
+        {
+          Host: 'crm-node.example.ts.net:4310',
+          Origin: 'https://evil.example',
+          'Content-Type': 'application/json',
+          'Content-Length': String(Buffer.byteLength(payload)),
+        },
+        payload,
+      );
+      assert.equal(blockedOrigin, 403);
+    } finally {
+      await new Promise<void>((resolve) => started.server.close(() => resolve()));
+      db.close();
+    }
+  });
 });

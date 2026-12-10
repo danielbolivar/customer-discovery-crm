@@ -80,6 +80,7 @@ import { renderDashboardHtml } from './ui.ts';
 export interface CrmWebServerOptions {
   host?: string;
   port?: number;
+  allowedHosts?: string[];
   allowLiveTransport?: boolean;
   transportFactory?: (provider: TransportProvider) => OutboundTransport | null;
   gmailOptions?: GmailOAuth2TransportOptions;
@@ -135,11 +136,28 @@ function extractHostnameFromHostHeader(hostHeader: string): string {
   return colonIdx >= 0 ? trimmed.slice(0, colonIdx) : trimmed;
 }
 
-function getAllowedLocalHosts(configuredHost: string): Set<string> {
+function parseAllowedHostsList(raw?: string | string[]): string[] {
+  if (!raw) return [];
+  const items = Array.isArray(raw) ? raw : raw.split(',');
+  const result: string[] = [];
+  for (const item of items) {
+    const clean = item.trim().toLowerCase().replace(/^https?:\/\//, '').split('/')[0] ?? '';
+    const hostname = extractHostnameFromHostHeader(clean);
+    if (hostname && hostname !== '*') {
+      result.push(hostname);
+    }
+  }
+  return result;
+}
+
+function getAllowedLocalHosts(configuredHost: string, extraHosts?: string[]): Set<string> {
   const hosts = new Set(['127.0.0.1', 'localhost', '::1', '[::1]']);
   const normalized = configuredHost.trim().toLowerCase();
-  if (normalized) {
+  if (normalized && normalized !== '0.0.0.0' && normalized !== '::') {
     hosts.add(normalized);
+  }
+  for (const extra of parseAllowedHostsList(extraHosts ?? process.env.CRM_WEB_ALLOWED_HOSTS)) {
+    hosts.add(extra);
   }
   return hosts;
 }
@@ -655,7 +673,7 @@ export function createCrmWebRequestHandler(
   options?: CrmWebServerOptions,
 ): (req: IncomingMessage, res: ServerResponse) => Promise<void> {
   const configuredHost = options?.host ?? process.env.CRM_WEB_HOST ?? '127.0.0.1';
-  const allowedHosts = getAllowedLocalHosts(configuredHost);
+  const allowedHosts = getAllowedLocalHosts(configuredHost, options?.allowedHosts);
   const getNow = options?.now ?? (() => new Date());
 
   return async (req: IncomingMessage, res: ServerResponse): Promise<void> => {

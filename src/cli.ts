@@ -963,7 +963,14 @@ export async function runCli(argv: string[], io: CliIo = DEFAULT_IO): Promise<nu
         keepOpen = true;
         const host = getFlagString(flags, 'host') ?? env.CRM_WEB_HOST ?? '127.0.0.1';
         const port = getFlagInt(flags, 'port') ?? Number.parseInt(env.CRM_WEB_PORT ?? '4310', 10);
-        const started = await startCrmWebServer(db, { host, port });
+        const rawAllowedHosts = getFlagString(flags, 'allowed-hosts') ?? env.CRM_WEB_ALLOWED_HOSTS;
+        const allowedHosts = rawAllowedHosts
+          ? rawAllowedHosts
+              .split(',')
+              .map((h) => h.trim())
+              .filter(Boolean)
+          : undefined;
+        const started = await startCrmWebServer(db, { host, port, allowedHosts });
         io.stdout(`Customer Discovery CRM Web Dashboard listening at ${started.url}`);
         return 0;
       }
